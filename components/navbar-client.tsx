@@ -28,6 +28,7 @@ export function NavbarClient({ userName }: NavbarClientProps) {
   const currentT = hydrated ? t : undefined;
 
   const navLinks = [
+    { href: "/offres", label: currentLang === "en" ? "Jobs" : "Offres" },
     { href: "/", label: currentLang === "en" ? "Home" : "Accueil" },
     { href: "/talents", label: currentT ? currentT.nav.talents : "Talents" },
     {

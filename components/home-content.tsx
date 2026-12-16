@@ -19,6 +19,14 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+type RecentOffer = {
+  id: string;
+  title: string;
+  company_name: string;
+  location: string;
+  contract_type: string;
+};
+
 const SERVICES_DATA = {
   fr: [
     {
@@ -110,8 +118,14 @@ const SERVICES_DATA = {
   ],
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function HomeContent({ demoProfile }: { demoProfile: any }) {
+export function HomeContent({
+  demoProfile,
+  recentOffers = [],
+}: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  demoProfile: any;
+  recentOffers?: RecentOffer[];
+}) {
   const { lang, t } = useLanguage();
   const isEn = lang === "en";
   const services = SERVICES_DATA[lang];
@@ -220,83 +234,112 @@ export function HomeContent({ demoProfile }: { demoProfile: any }) {
           </div>
 
           <div className="grid items-start gap-8 lg:grid-cols-12">
+            {/* Colonne gauche : Offres récentes */}
             <div className="space-y-3 lg:col-span-5">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                   {isEn ? "Recent jobs" : "Offres récentes"}
                 </h3>
                 <Link
-                  href="/connexion"
+                  href="/offres"
                   className="text-xs font-medium text-[#0066CC] hover:underline"
                 >
-                  {isEn ? "Apply →" : "Postuler →"}
+                  {isEn ? "View all & apply →" : "Voir & postuler →"}
                 </Link>
               </div>
 
-              <Card className="border-[#0066CC]/30 bg-[#0066CC]/5">
-                <CardContent className="flex items-start justify-between gap-3 p-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#0066CC]">
-                      {isEn
-                        ? "Bukavu, South Kivu · Full-time"
-                        : "Bukavu, Sud-Kivu · CDI"}
-                    </p>
-                    <p className="text-sm font-semibold">Data Analyst Junior</p>
-                    <p className="text-xs text-muted-foreground">
-                      Banque de l&apos;Est
-                    </p>
-                  </div>
-                  <Badge className="shrink-0 bg-[#EAB308]/20 text-amber-800 dark:text-amber-300">
-                    92 %
-                  </Badge>
-                </CardContent>
-              </Card>
+              {recentOffers.length > 0 ? (
+                recentOffers.map((offer) => (
+                  <Link key={offer.id} href="/offres" className="block">
+                    <Card className="border-border/70 transition-colors hover:border-[#0066CC]/40">
+                      <CardContent className="flex items-start justify-between gap-3 p-4">
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-[#0066CC]">
+                            {offer.location} · {offer.contract_type}
+                          </p>
+                          <p className="text-sm font-semibold">{offer.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {offer.company_name}
+                          </p>
+                        </div>
+                        <Badge className="shrink-0 bg-[#EAB308]/20 text-amber-800 dark:text-amber-300">
+                          {isEn ? "Open" : "Ouverte"}
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))
+              ) : (
+                <>
+                  <Card className="border-[#0066CC]/30 bg-[#0066CC]/5">
+                    <CardContent className="flex items-start justify-between gap-3 p-4">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-[#0066CC]">
+                          {isEn
+                            ? "Bukavu, South Kivu · Full-time"
+                            : "Bukavu, Sud-Kivu · CDI"}
+                        </p>
+                        <p className="text-sm font-semibold">
+                          Data Analyst Junior
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Banque de l&apos;Est
+                        </p>
+                      </div>
+                      <Badge className="shrink-0 bg-[#EAB308]/20 text-amber-800 dark:text-amber-300">
+                        92 %
+                      </Badge>
+                    </CardContent>
+                  </Card>
 
-              <Card className="border-border/70">
-                <CardContent className="flex items-start justify-between gap-3 p-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#C8102E] dark:text-rose-400">
-                      {isEn
-                        ? "Uvira · Mission / Full-time"
-                        : "Uvira · Mission / Temps plein"}
-                    </p>
-                    <p className="text-sm font-semibold">
-                      {isEn
-                        ? "Digital Communications Officer"
-                        : "Chargé de Communication Digitale"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      ONG Horizon Afrique
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="shrink-0">
-                    88 %
-                  </Badge>
-                </CardContent>
-              </Card>
+                  <Card className="border-border/70">
+                    <CardContent className="flex items-start justify-between gap-3 p-4">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-[#C8102E] dark:text-rose-400">
+                          {isEn
+                            ? "Uvira · Mission / Full-time"
+                            : "Uvira · Mission / Temps plein"}
+                        </p>
+                        <p className="text-sm font-semibold">
+                          {isEn
+                            ? "Digital Communications Officer"
+                            : "Chargé de Communication Digitale"}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          ONG Horizon Afrique
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0">
+                        88 %
+                      </Badge>
+                    </CardContent>
+                  </Card>
 
-              <Card className="border-border/70">
-                <CardContent className="flex items-start justify-between gap-3 p-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#0066CC]">
-                      {isEn ? "Goma · Hybrid" : "Goma · Hybride"}
-                    </p>
-                    <p className="text-sm font-semibold">
-                      {isEn
-                        ? "Frontend Web Developer"
-                        : "Développeur Web Frontend"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Agence Digitale Kivu
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="shrink-0">
-                    85 %
-                  </Badge>
-                </CardContent>
-              </Card>
+                  <Card className="border-border/70">
+                    <CardContent className="flex items-start justify-between gap-3 p-4">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-[#0066CC]">
+                          {isEn ? "Goma · Hybrid" : "Goma · Hybride"}
+                        </p>
+                        <p className="text-sm font-semibold">
+                          {isEn
+                            ? "Frontend Web Developer"
+                            : "Développeur Web Frontend"}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Agence Digitale Kivu
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0">
+                        85 %
+                      </Badge>
+                    </CardContent>
+                  </Card>
+                </>
+              )}
             </div>
 
+            {/* Colonne droite : Profil validé */}
             <div className="space-y-3 lg:col-span-7">
               <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                 {isEn
