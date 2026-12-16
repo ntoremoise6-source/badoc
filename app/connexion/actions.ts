@@ -41,15 +41,19 @@ export async function signUpAction(
     return { error: "Le mot de passe doit contenir au moins 6 caractères." };
   }
 
+    const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { first_name: firstName, last_name: lastName },
-      emailRedirectTo: "http://localhost:3000/auth/callback",
+      emailRedirectTo: `${siteUrl}/auth/callback`,
     },
   });
+
 
   if (error) {
     return { error: error.message };
