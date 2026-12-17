@@ -190,6 +190,15 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="skills">Compétences (séparées par virgules)</Label>
+            <a
+  href="https://esco.ec.europa.eu/fr/classification/occupation_main#overlayspin"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="inline-flex items-center gap-1 text-xs text-[#0066CC] hover:underline"
+>
+  Consulter la classification officielle des métiers &amp; compétences ESCO ↗
+</a>
+
             <Input
               id="skills"
               name="skills"

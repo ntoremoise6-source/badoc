@@ -70,13 +70,18 @@ export function Footer() {
             <h3 className="text-sm font-semibold">
               {isEn ? "Legal" : "Informations"}
             </h3>
-            <ul className="space-y-2 text-sm text-muted-foreground">
+                        <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link href="/cgu" className="hover:text-foreground">
+                  {isEn ? "Terms of Use" : "Conditions d'utilisation (CGU)"}
+                </Link>
+              </li>
               <li>
                 <Link
-                  href="/comment-ca-marche"
+                  href="/confidentialite"
                   className="hover:text-foreground"
                 >
-                  {isEn ? "Privacy & Anonymity" : "Confidentialité & Anonymat"}
+                  {isEn ? "Privacy Policy" : "Politique de confidentialité"}
                 </Link>
               </li>
               <li>
@@ -85,6 +90,7 @@ export function Footer() {
                 </Link>
               </li>
             </ul>
+
           </div>
 
           {/* Contact */}
