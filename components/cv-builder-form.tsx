@@ -66,7 +66,7 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
   );
 
   return (
-    <form action={formAction} className="w-full max-w-3xl space-y-6">
+    <form id="cv-builder-form" action={formAction} className="w-full max-w-3xl space-y-6">
       <input
         type="hidden"
         name="public_ref"
@@ -350,9 +350,6 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={isPending} className="w-full">
-        {isPending ? "Enregistrement en cours..." : "Enregistrer mon CV"}
-      </Button>
     </form>
   );
 }

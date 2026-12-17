@@ -142,6 +142,15 @@ export default async function MonCvPage() {
 <MyApplicationsSection />
       <CvBuilderForm initialCv={cv} />
       <CvDocumentsSection documents={documents} />
+            <Button
+        type="submit"
+        form="cv-builder-form"
+        size="lg"
+        className="w-full bg-[#0066CC] text-white hover:bg-[#0052A3]"
+      >
+        Enregistrer mon CV
+      </Button>
+
     </main>
   );
 }
