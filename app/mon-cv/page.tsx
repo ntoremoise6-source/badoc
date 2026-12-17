@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { MyApplicationsSection } from "@/components/my-applications-section";
 
 export const instant = false;
 
@@ -138,7 +139,7 @@ export default async function MonCvPage() {
           )}
         </CardContent>
       </Card>
-
+<MyApplicationsSection />
       <CvBuilderForm initialCv={cv} />
       <CvDocumentsSection documents={documents} />
     </main>

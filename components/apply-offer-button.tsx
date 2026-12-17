@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { applyToOfferAction, type ApplyState } from "@/app/offres/actions";
+import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,6 +21,9 @@ export function ApplyOfferButton({
   isLoggedIn: boolean;
   alreadyApplied: boolean;
 }) {
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
+
   const [open, setOpen] = React.useState(false);
   const [state, formAction, isPending] = useActionState(
     applyToOfferAction,
@@ -30,7 +34,7 @@ export function ApplyOfferButton({
     return (
       <Badge className="gap-1.5 bg-emerald-600/10 px-3 py-1.5 text-emerald-700 dark:text-emerald-400">
         <CheckCircle2 className="h-4 w-4" />
-        Candidature envoyée
+        {isEn ? "Application sent" : "Candidature envoyée"}
       </Badge>
     );
   }
@@ -44,7 +48,7 @@ export function ApplyOfferButton({
           variant: "outline",
         })}
       >
-        Se connecter pour postuler
+        {isEn ? "Sign in to apply" : "Se connecter pour postuler"}
       </Link>
     );
   }
@@ -58,7 +62,13 @@ export function ApplyOfferButton({
         className="bg-[#0066CC] text-white hover:bg-[#0052A3]"
       >
         <Send className="mr-2 h-4 w-4" />
-        {open ? "Fermer" : "Postuler avec mon CV"}
+        {open
+          ? isEn
+            ? "Close"
+            : "Fermer"
+          : isEn
+            ? "Apply with my CV"
+            : "Postuler avec mon CV"}
       </Button>
 
       {open && (
@@ -70,7 +80,11 @@ export function ApplyOfferButton({
           <Textarea
             name="coverNote"
             rows={3}
-            placeholder="Ajoutez un court message de motivation (optionnel)..."
+            placeholder={
+              isEn
+                ? "Add a short cover note (optional)..."
+                : "Ajoutez un court message de motivation (optionnel)..."
+            }
           />
           {state.error && (
             <p className="text-xs text-destructive">{state.error}</p>
@@ -81,7 +95,13 @@ export function ApplyOfferButton({
             disabled={isPending}
             className="bg-[#0066CC] text-white hover:bg-[#0052A3]"
           >
-            {isPending ? "Envoi..." : "Envoyer ma candidature"}
+            {isPending
+              ? isEn
+                ? "Sending..."
+                : "Envoi..."
+              : isEn
+                ? "Submit application"
+                : "Envoyer ma candidature"}
           </Button>
         </form>
       )}

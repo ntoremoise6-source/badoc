@@ -32,7 +32,15 @@ export function Footer() {
             <h3 className="text-sm font-semibold">
               {isEn ? "Platform" : "Plateforme"}
             </h3>
-            <ul className="space-y-2 text-sm text-muted-foreground">
+                        <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link
+                  href="/comment-ca-marche"
+                  className="hover:text-foreground"
+                >
+                  {t.nav.howItWorks}
+                </Link>
+              </li>
               <li>
                 <Link href="/talents" className="hover:text-foreground">
                   {t.nav.talents}
@@ -44,19 +52,17 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/comment-ca-marche"
-                  className="hover:text-foreground"
-                >
-                  {t.nav.howItWorks}
+                <Link href="/offres" className="hover:text-foreground">
+                  {isEn ? "Jobs" : "Offres"}
                 </Link>
               </li>
               <li>
-                <Link href="/mon-cv" className="hover:text-foreground">
-                  {t.nav.myCv}
+                <Link href="/a-propos" className="hover:text-foreground">
+                  {isEn ? "About" : "À propos"}
                 </Link>
               </li>
             </ul>
+
           </div>
 
           {/* Informations */}
