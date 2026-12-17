@@ -141,11 +141,8 @@ export function NavbarClient({ userName, userRole }: NavbarClientProps) {
           ) : (
             <Link
               href="/connexion"
-              className={buttonVariants({
-                size: "sm",
-                className:
-                  "whitespace-nowrap bg-[#0066CC] text-white hover:bg-[#0052A3]",
-              })}
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg bg-[#0066CC] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0052A3]"
+
             >
               {loginLabel}
             </Link>
