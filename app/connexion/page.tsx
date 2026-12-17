@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import Link from "next/link";
 import { Building2, ShieldCheck, User } from "lucide-react";
 import {
   signInAction,
@@ -64,7 +65,6 @@ export default function ConnexionPage() {
       </div>
 
       {/* Carte d'authentification */}
-            {/* Carte d'authentification */}
       <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
         <Card className="rounded-2xl border border-border/80 border-t-4 border-t-[#0066CC] bg-card shadow-xl shadow-[#0B2545]/10 dark:shadow-black/40">
           <CardContent className="pt-6">
@@ -264,6 +264,91 @@ export default function ConnexionPage() {
                       placeholder="••••••••"
                       className="h-10 rounded-xl"
                     />
+                  </div>
+
+                  {/* Bloc de consentements obligatoires */}
+                  <div className="space-y-3 rounded-xl border border-border/80 bg-muted/40 p-4">
+                    <p className="text-sm font-bold text-foreground">
+                      {isEn
+                        ? "To create your account"
+                        : "Pour créer votre compte"}
+                    </p>
+
+                    <label
+                      htmlFor="acceptTerms"
+                      className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-foreground/90"
+                    >
+                      <input
+                        id="acceptTerms"
+                        name="acceptTerms"
+                        type="checkbox"
+                        required
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-[#0066CC]"
+                      />
+                      <span>
+                        {isEn
+                          ? "I accept the terms of use."
+                          : "J'accepte les conditions générales d'utilisation."}
+                      </span>
+                    </label>
+
+                    <label
+                      htmlFor="acceptPrivacy"
+                      className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-foreground/90"
+                    >
+                      <input
+                        id="acceptPrivacy"
+                        name="acceptPrivacy"
+                        type="checkbox"
+                        required
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-[#0066CC]"
+                      />
+                      <span>
+                        {isEn
+                          ? "I have read the privacy policy."
+                          : "J'ai lu la politique de confidentialité."}
+                      </span>
+                    </label>
+
+                    {role === "talent" && (
+                      <label
+                        htmlFor="acceptCvSharing"
+                        className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-foreground/90"
+                      >
+                        <input
+                          id="acceptCvSharing"
+                          name="acceptCvSharing"
+                          type="checkbox"
+                          required
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-[#0066CC]"
+                        />
+                        <span>
+                          {isEn
+                            ? "I agree that verified recruiters, organizations, and administrations may view my CV according to the visibility I choose."
+                            : "J'accepte que les recruteurs, organismes et administrations validés consultent mon CV, selon la visibilité que je choisis."}
+                        </span>
+                      </label>
+                    )}
+
+                    <p className="pt-1 text-xs text-muted-foreground">
+                      <Link
+                        href="/cgu"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#0066CC] underline underline-offset-2 hover:text-[#0052A3] dark:text-sky-400"
+                      >
+                        {isEn ? "Terms of use" : "Conditions générales"}
+                      </Link>
+                      {" · "}
+                      <Link
+                        href="/confidentialite"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#0066CC] underline underline-offset-2 hover:text-[#0052A3] dark:text-sky-400"
+                      >
+                        {isEn ? "Privacy policy" : "Confidentialité"}
+                      </Link>
+                    </p>
                   </div>
 
                   {signUpState.error && (

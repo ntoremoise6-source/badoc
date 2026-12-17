@@ -404,7 +404,7 @@ export function HomeContent({
 
               {recentOffers.length > 0 ? (
                 recentOffers.map((offer, index) => (
-                  <Link key={offer.id} href="/offres" className="block">
+                                    <Link key={offer.id} href="/offres" className="block">
                     <Card
                       className={`rounded-2xl border border-border/80 border-l-4 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
                         index % 2 === 0
@@ -412,7 +412,7 @@ export function HomeContent({
                           : "border-l-[#C8102E]"
                       }`}
                     >
-                      <CardContent className="flex items-start justify-between gap-3 p-5">
+                      <CardContent className="flex flex-row items-start justify-between gap-3 p-5">
                         <div className="space-y-1">
                           <p
                             className={`text-xs font-semibold ${
@@ -434,6 +434,7 @@ export function HomeContent({
                       </CardContent>
                     </Card>
                   </Link>
+
                 ))
               ) : (
                 <>
