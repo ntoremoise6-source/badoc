@@ -3,10 +3,13 @@
 import * as React from "react";
 import { useActionState } from "react";
 import { Building2, ShieldCheck, User } from "lucide-react";
-import { signInAction, signUpAction, type AuthState } from "@/app/connexion/actions";
+import {
+  signInAction,
+  signUpAction,
+  type AuthState,
+} from "@/app/connexion/actions";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -35,235 +38,269 @@ export default function ConnexionPage() {
   );
 
   return (
-    <main className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <div className="mb-6 space-y-2 text-center">
-        <Badge className="bg-[#0066CC]/10 text-[#0066CC]">
-          {isEn ? "Member Space" : "Espace Membre BADOC"}
-        </Badge>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {isEn ? "Sign in or create an account" : "Connexion ou inscription"}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {isEn
-            ? "Access your talent CV or your recruiter dashboard."
-            : "Accédez à votre espace Talent ou à votre espace Recruteur."}
-        </p>
+    <main className="min-h-[calc(100vh-4rem)] overflow-x-clip bg-slate-100 dark:bg-slate-900/70">
+      {/* Bandeau d'en-tête bleu profond */}
+      <section className="bg-[#0B2545] py-12 text-white">
+        <div className="mx-auto max-w-md space-y-3 px-4 text-center sm:px-6">
+          <Badge className="rounded-full bg-[#EAB308] px-3.5 py-1 text-xs font-bold tracking-wide text-slate-950 uppercase shadow-sm">
+            {isEn ? "Member Space" : "Espace Membre BADOC"}
+          </Badge>
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            {isEn ? "Sign in or create an account" : "Connexion ou inscription"}
+          </h1>
+          <p className="text-sm text-blue-100/85">
+            {isEn
+              ? "Access your talent CV or your recruiter dashboard."
+              : "Accédez à votre espace Talent ou à votre espace Recruteur."}
+          </p>
+        </div>
+      </section>
+
+      {/* Ligne tricolore BADOC */}
+      <div className="grid h-1 w-full grid-cols-3">
+        <div className="bg-[#0066CC]" />
+        <div className="bg-[#EAB308]" />
+        <div className="bg-[#C8102E]" />
       </div>
 
-      <Card>
-        <CardContent className="pt-6">
-          <Tabs defaultValue="login" className="space-y-5">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">
-                {isEn ? "Sign in" : "Connexion"}
-              </TabsTrigger>
-              <TabsTrigger value="signup">
-                {isEn ? "Sign up" : "Inscription"}
-              </TabsTrigger>
-            </TabsList>
+      {/* Carte d'authentification */}
+            {/* Carte d'authentification */}
+      <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
+        <Card className="rounded-2xl border border-border/80 border-t-4 border-t-[#0066CC] bg-card shadow-xl shadow-[#0B2545]/10 dark:shadow-black/40">
+          <CardContent className="pt-6">
+            <Tabs defaultValue="login" className="space-y-5">
+              <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted p-1">
+                <TabsTrigger value="login" className="rounded-lg font-semibold">
+                  {isEn ? "Sign in" : "Connexion"}
+                </TabsTrigger>
+                <TabsTrigger value="signup" className="rounded-lg font-semibold">
+                  {isEn ? "Sign up" : "Inscription"}
+                </TabsTrigger>
+              </TabsList>
 
-            {/* Onglet Connexion */}
-            <TabsContent value="login">
-              <form action={signInFormAction} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="login-email">E-mail</Label>
-                  <Input
-                    id="login-email"
-                    name="email"
-                    type="email"
-                    required
-                    placeholder="nom@exemple.com"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="login-password">
-                    {isEn ? "Password" : "Mot de passe"}
-                  </Label>
-                  <Input
-                    id="login-password"
-                    name="password"
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                  />
-                </div>
-
-                {signInState.error && (
-                  <p className="rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
-                    {signInState.error}
-                  </p>
-                )}
-
-                <Button
-                  type="submit"
-                  disabled={signInPending}
-                  className="w-full bg-[#0066CC] text-white hover:bg-[#0052A3]"
-                >
-                  {signInPending
-                    ? isEn
-                      ? "Signing in..."
-                      : "Connexion..."
-                    : isEn
-                      ? "Sign in"
-                      : "Se connecter"}
-                </Button>
-              </form>
-            </TabsContent>
-
-            {/* Onglet Inscription */}
-            <TabsContent value="signup">
-              <form action={signUpFormAction} className="space-y-4">
-                <input type="hidden" name="role" value={role} />
-
-                {/* Choix du type de compte */}
-                <div className="space-y-2">
-                  <Label>{isEn ? "Account type" : "Type de compte"}</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      type="button"
-                      variant={role === "talent" ? "default" : "outline"}
-                      onClick={() => setRole("talent")}
-                      className={
-                        role === "talent"
-                          ? "bg-[#0066CC] text-white hover:bg-[#0052A3]"
-                          : ""
-                      }
-                    >
-                      <User className="mr-2 h-4 w-4" />
-                      Talent
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={role === "recruiter" ? "default" : "outline"}
-                      onClick={() => setRole("recruiter")}
-                      className={
-                        role === "recruiter"
-                          ? "bg-[#C8102E] text-white hover:bg-[#A50D26]"
-                          : ""
-                      }
-                    >
-                      <Building2 className="mr-2 h-4 w-4" />
-                      {isEn ? "Recruiter" : "Recruteur"}
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
+              {/* Onglet Connexion */}
+              <TabsContent value="login">
+                <form action={signInFormAction} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="firstName">
-                      {isEn ? "First name" : "Prénom"}
-                    </Label>
-                    <Input id="firstName" name="firstName" required />
+                    <Label htmlFor="login-email">E-mail</Label>
+                    <Input
+                      id="login-email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="nom@exemple.com"
+                      className="h-10 rounded-xl"
+                    />
                   </div>
+
                   <div className="space-y-1.5">
-                    <Label htmlFor="lastName">
-                      {isEn ? "Last name" : "Nom"}
+                    <Label htmlFor="login-password">
+                      {isEn ? "Password" : "Mot de passe"}
                     </Label>
-                    <Input id="lastName" name="lastName" required />
+                    <Input
+                      id="login-password"
+                      name="password"
+                      type="password"
+                      required
+                      placeholder="••••••••"
+                      className="h-10 rounded-xl"
+                    />
                   </div>
-                </div>
 
-                {role === "recruiter" && (
-                  <Card className="border-[#C8102E]/25 bg-[#C8102E]/5">
-                    <CardHeader className="pb-2 pt-4">
-                      <CardTitle className="flex items-center gap-2 text-sm">
-                        <ShieldCheck className="h-4 w-4 text-[#C8102E]" />
-                        {isEn
-                          ? "Organization verification"
-                          : "Vérification de votre organisation"}
-                      </CardTitle>
-                      <CardDescription className="text-xs">
-                        {isEn
-                          ? "Recruiter accounts are reviewed by BADOC before publishing job offers."
-                          : "Les comptes recruteurs sont validés par l'équipe BADOC avant de pouvoir publier des annonces."}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3 pb-4">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="companyName">
+                  {signInState.error && (
+                    <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-700 dark:text-red-300">
+                      {signInState.error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={signInPending}
+                    className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#0066CC] px-5 text-sm font-semibold text-white shadow-md shadow-[#0066CC]/25 transition-colors hover:bg-[#0052A3] disabled:opacity-60"
+                  >
+                    {signInPending
+                      ? isEn
+                        ? "Signing in..."
+                        : "Connexion..."
+                      : isEn
+                        ? "Sign in"
+                        : "Se connecter"}
+                  </button>
+                </form>
+              </TabsContent>
+
+              {/* Onglet Inscription */}
+              <TabsContent value="signup">
+                <form action={signUpFormAction} className="space-y-4">
+                  <input type="hidden" name="role" value={role} />
+
+                  {/* Choix du type de compte */}
+                  <div className="space-y-2">
+                    <Label>{isEn ? "Account type" : "Type de compte"}</Label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setRole("talent")}
+                        className={`inline-flex h-10 items-center justify-center rounded-xl border text-sm font-semibold transition-all ${
+                          role === "talent"
+                            ? "border-[#0066CC] bg-[#0066CC] text-white shadow-sm shadow-[#0066CC]/30"
+                            : "border-border bg-background text-foreground hover:border-[#0066CC]/50 hover:bg-[#0066CC]/5"
+                        }`}
+                      >
+                        <User className="mr-2 h-4 w-4" />
+                        Talent
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRole("recruiter")}
+                        className={`inline-flex h-10 items-center justify-center rounded-xl border text-sm font-semibold transition-all ${
+                          role === "recruiter"
+                            ? "border-[#C8102E] bg-[#C8102E] text-white shadow-sm shadow-[#C8102E]/30"
+                            : "border-border bg-background text-foreground hover:border-[#C8102E]/50 hover:bg-[#C8102E]/5"
+                        }`}
+                      >
+                        <Building2 className="mr-2 h-4 w-4" />
+                        {isEn ? "Recruiter" : "Recruteur"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="firstName">
+                        {isEn ? "First name" : "Prénom"}
+                      </Label>
+                      <Input
+                        id="firstName"
+                        name="firstName"
+                        required
+                        className="h-10 rounded-xl"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="lastName">
+                        {isEn ? "Last name" : "Nom"}
+                      </Label>
+                      <Input
+                        id="lastName"
+                        name="lastName"
+                        required
+                        className="h-10 rounded-xl"
+                      />
+                    </div>
+                  </div>
+
+                  {role === "recruiter" && (
+                    <Card className="rounded-xl border border-[#C8102E]/30 border-l-4 border-l-[#C8102E] bg-[#C8102E]/6">
+                      <CardHeader className="pb-2 pt-4">
+                        <CardTitle className="flex items-center gap-2 text-sm font-bold">
+                          <ShieldCheck className="h-4 w-4 text-[#C8102E]" />
                           {isEn
-                            ? "Company / Organization *"
-                            : "Entreprise / Organisation *"}
-                        </Label>
-                        <Input
-                          id="companyName"
-                          name="companyName"
-                          required={role === "recruiter"}
-                          placeholder="Ex: Banque de l'Est"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="companyWebsite">
+                            ? "Organization verification"
+                            : "Vérification de votre organisation"}
+                        </CardTitle>
+                        <CardDescription className="text-xs">
                           {isEn
-                            ? "Website or LinkedIn"
-                            : "Site web ou page LinkedIn"}
-                        </Label>
-                        <Input
-                          id="companyWebsite"
-                          name="companyWebsite"
-                          placeholder="https://..."
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
+                            ? "Recruiter accounts are reviewed by BADOC before publishing job offers."
+                            : "Les comptes recruteurs sont validés par l'équipe BADOC avant de pouvoir publier des annonces."}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-3 pb-4">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="companyName">
+                            {isEn
+                              ? "Company / Organization *"
+                              : "Entreprise / Organisation *"}
+                          </Label>
+                          <Input
+                            id="companyName"
+                            name="companyName"
+                            required={role === "recruiter"}
+                            placeholder="Ex: Banque de l'Est"
+                            className="h-10 rounded-xl bg-background"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="companyWebsite">
+                            {isEn
+                              ? "Website or LinkedIn"
+                              : "Site web ou page LinkedIn"}
+                          </Label>
+                          <Input
+                            id="companyWebsite"
+                            name="companyWebsite"
+                            placeholder="https://..."
+                            className="h-10 rounded-xl bg-background"
+                          />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-email">E-mail</Label>
-                  <Input
-                    id="signup-email"
-                    name="email"
-                    type="email"
-                    required
-                    placeholder="nom@exemple.com"
-                  />
-                </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="signup-email">E-mail</Label>
+                    <Input
+                      id="signup-email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="nom@exemple.com"
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-password">
-                    {isEn ? "Password (min. 6 chars)" : "Mot de passe (6 car. min.)"}
-                  </Label>
-                  <Input
-                    id="signup-password"
-                    name="password"
-                    type="password"
-                    minLength={6}
-                    required
-                    placeholder="••••••••"
-                  />
-                </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="signup-password">
+                      {isEn
+                        ? "Password (min. 6 chars)"
+                        : "Mot de passe (6 car. min.)"}
+                    </Label>
+                    <Input
+                      id="signup-password"
+                      name="password"
+                      type="password"
+                      minLength={6}
+                      required
+                      placeholder="••••••••"
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
 
-                {signUpState.error && (
-                  <p className="rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
-                    {signUpState.error}
-                  </p>
-                )}
+                  {signUpState.error && (
+                    <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-700 dark:text-red-300">
+                      {signUpState.error}
+                    </p>
+                  )}
 
-                {signUpState.message && (
-                  <p className="rounded-md bg-emerald-600/10 p-2.5 text-xs text-emerald-700 dark:text-emerald-400">
-                    {signUpState.message}
-                  </p>
-                )}
+                  {signUpState.message && (
+                    <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                      {signUpState.message}
+                    </p>
+                  )}
 
-                <Button
-                  type="submit"
-                  disabled={signUpPending}
-                  className="w-full bg-[#0066CC] text-white hover:bg-[#0052A3]"
-                >
-                  {signUpPending
-                    ? isEn
-                      ? "Creating..."
-                      : "Création..."
-                    : isEn
-                      ? "Create account"
-                      : "Créer mon compte"}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+                  <button
+                    type="submit"
+                    disabled={signUpPending}
+                    className={`inline-flex h-11 w-full items-center justify-center rounded-xl px-5 text-sm font-semibold text-white shadow-md transition-colors disabled:opacity-60 ${
+                      role === "recruiter"
+                        ? "bg-[#C8102E] shadow-[#C8102E]/25 hover:bg-red-700"
+                        : "bg-[#0066CC] shadow-[#0066CC]/25 hover:bg-[#0052A3]"
+                    }`}
+                  >
+                    {signUpPending
+                      ? isEn
+                        ? "Creating..."
+                        : "Création..."
+                      : isEn
+                        ? "Create account"
+                        : "Créer mon compte"}
+                  </button>
+                </form>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
     </main>
   );
 }
