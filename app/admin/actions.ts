@@ -94,3 +94,23 @@ export async function toggleCvVerifiedAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/recruteurs");
 }
+
+export async function updateDocumentStatusAction(formData: FormData) {
+  await requireAdmin();
+
+  const documentId = String(formData.get("documentId") ?? "");
+  const status = String(formData.get("status") ?? "");
+
+  if (!documentId || (status !== "approved" && status !== "rejected")) {
+    return;
+  }
+
+  const admin = getAdminSupabase();
+  await admin
+    .from("cv_documents")
+    .update({ status })
+    .eq("id", documentId);
+
+  revalidatePath("/admin");
+  revalidatePath("/mon-cv");
+}
