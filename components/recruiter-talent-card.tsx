@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { getLanguageLevelMeta, parseLanguageEntry } from "@/lib/cv-options";
 
 export type SearchableCv = {
   id: string;
@@ -23,6 +24,8 @@ export type SearchableCv = {
   last_name?: string | null;
   title: string;
   location: string;
+  country?: string | null;
+  city?: string | null;
   availability: string;
   relocation_ready?: boolean;
   skills: string[];
@@ -104,6 +107,38 @@ export function RecruiterTalentCard({ cv }: { cv: SearchableCv }) {
             </Badge>
           ))}
         </div>
+
+        {cv.languages && cv.languages.length > 0 && (
+          <div className="space-y-1.5 pt-0.5">
+            {cv.languages.slice(0, 3).map((raw) => {
+              const parsed = parseLanguageEntry(raw);
+              const meta = getLanguageLevelMeta(parsed.level);
+              return (
+                <div
+                  key={raw}
+                  className="flex items-center justify-between gap-2 text-xs"
+                  title={`${parsed.name} — ${meta.display}`}
+                >
+                  <span className="truncate font-medium text-muted-foreground">
+                    {parsed.name || raw}
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((segment) => (
+                      <span
+                        key={segment}
+                        className={`h-1.5 w-3.5 rounded-full ${
+                          segment <= parsed.level
+                            ? "bg-[#0066CC]"
+                            : "bg-slate-200 dark:bg-slate-700"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2 pt-1">
           <Link

@@ -26,7 +26,10 @@ export async function saveCvAction(
   const firstName = String(formData.get("first_name") ?? "").trim();
   const lastName = String(formData.get("last_name") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
-  const location = String(formData.get("location") ?? "").trim();
+  const country = String(formData.get("country") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim();
+  const rawLocation = String(formData.get("location") ?? "").trim();
+  const location = [city, country].filter(Boolean).join(", ") || rawLocation;
   const availability = String(formData.get("availability") ?? "").trim();
   const visibility = String(formData.get("visibility") ?? "private");
   const relocationReady = formData.get("relocation_ready") === "on";
@@ -35,7 +38,7 @@ export async function saveCvAction(
   if (!firstName || !lastName || !title || !location) {
     return {
       error:
-        "Le prénom, le nom, le métier visé et la localisation sont obligatoires.",
+        "Le prénom, le nom, le métier visé, le pays et la ville sont obligatoires.",
     };
   }
 
@@ -72,6 +75,8 @@ export async function saveCvAction(
       last_name: lastName,
       title,
       location,
+      country: country || null,
+      city: city || null,
       availability: availability || "Disponible immédiatement",
       relocation_ready: relocationReady,
       bio,

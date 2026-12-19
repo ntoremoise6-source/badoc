@@ -16,8 +16,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  COUNTRIES,
+  LANGUAGE_LEVELS,
+  LANGUAGES,
+  formatLanguageEntry,
+  getLanguageLevelMeta,
+  parseLanguageEntry,
+  splitLocation,
+  type LanguageLevel,
+} from "@/lib/cv-options";
 
 const MAX_BIO_LENGTH = 600;
+const OTHER_OPTION = "__OTHER__";
 
 export type ExperienceItem = {
   title: string;
@@ -39,6 +50,8 @@ export type TalentCv = {
   last_name?: string | null;
   title: string;
   location: string;
+  country?: string | null;
+  city?: string | null;
   availability: string;
   relocation_ready: boolean;
   bio: string;
@@ -49,11 +62,104 @@ export type TalentCv = {
   is_verified: boolean;
 };
 
+type LanguageRow = {
+  selectedLanguage: string;
+  customLanguage: string;
+  level: LanguageLevel;
+};
+
+function buildInitialLanguages(raw?: string[]): LanguageRow[] {
+  if (!raw || raw.length === 0) {
+    return [{ selectedLanguage: "Français", customLanguage: "", level: 5 }];
+  }
+
+  return raw.map((item) => {
+    const parsed = parseLanguageEntry(item);
+    const isKnown = LANGUAGES.includes(
+      parsed.name as (typeof LANGUAGES)[number]
+    );
+    return {
+      selectedLanguage: isKnown ? parsed.name : OTHER_OPTION,
+      customLanguage: isKnown ? "" : parsed.name,
+      level: parsed.level,
+    };
+  });
+}
+
+function LanguageBars({ level }: { level: LanguageLevel }) {
+  const meta = getLanguageLevelMeta(level);
+  return (
+    <div
+      className="flex items-center gap-1"
+      aria-label={`Niveau ${meta.label} (${level}/5)`}
+      title={`${meta.label} (${meta.cefr})`}
+    >
+      {[1, 2, 3, 4, 5].map((segment) => (
+        <span
+          key={segment}
+          className={`h-2 w-5 rounded-full transition-colors ${
+            segment <= level
+              ? "bg-[#0066CC]"
+              : "bg-slate-200 dark:bg-slate-700"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
 const initialState: CvFormState = {};
 
 export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
   const [state, formAction] = useActionState(saveCvAction, initialState);
   const [bio, setBio] = React.useState(initialCv?.bio ?? "");
+
+  // Initialisation Pays / Ville depuis les colonnes dédiées ou location
+  const initialLoc = React.useMemo(
+    () =>
+      splitLocation(
+        initialCv?.location,
+        initialCv?.country,
+        initialCv?.city
+      ),
+    [initialCv?.location, initialCv?.country, initialCv?.city]
+  );
+  const isKnownCountry =
+    !initialLoc.country ||
+    COUNTRIES.includes(initialLoc.country as (typeof COUNTRIES)[number]);
+
+  const [selectedCountry, setSelectedCountry] = React.useState<string>(
+    isKnownCountry ? initialLoc.country : OTHER_OPTION
+  );
+  const [customCountry, setCustomCountry] = React.useState<string>(
+    isKnownCountry ? "" : initialLoc.country
+  );
+  const [city, setCity] = React.useState<string>(initialLoc.city);
+
+  const resolvedCountry =
+    selectedCountry === OTHER_OPTION
+      ? customCountry.trim()
+      : selectedCountry.trim();
+  const combinedLocation = [city.trim(), resolvedCountry]
+    .filter(Boolean)
+    .join(", ");
+
+  // Initialisation Langues
+  const [languageRows, setLanguageRows] = React.useState<LanguageRow[]>(() =>
+    buildInitialLanguages(initialCv?.languages)
+  );
+
+  const serializedLanguages = languageRows
+    .map((row) => {
+      const name =
+        row.selectedLanguage === OTHER_OPTION
+          ? row.customLanguage.trim()
+          : row.selectedLanguage.trim();
+      if (!name) return "";
+      return formatLanguageEntry(name, row.level);
+    })
+    .filter(Boolean)
+    .join(", ");
 
   const [experiences, setExperiences] = React.useState<ExperienceItem[]>(
     initialCv?.experiences?.length
@@ -78,6 +184,10 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
         name="public_ref"
         value={initialCv?.public_ref ?? ""}
       />
+      <input type="hidden" name="country" value={resolvedCountry} />
+      <input type="hidden" name="city" value={city.trim()} />
+      <input type="hidden" name="location" value={combinedLocation} />
+      <input type="hidden" name="languages" value={serializedLanguages} />
       <input
         type="hidden"
         name="experiences"
@@ -155,24 +265,53 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
             recruteurs si vous choisissez le mode <strong>Anonymisé</strong>.
           </p>
 
+          <div className="space-y-1.5">
+            <Label htmlFor="title">Métier visé</Label>
+            <Input
+              id="title"
+              name="title"
+              defaultValue={initialCv?.title ?? ""}
+              placeholder="ex: Ingénieure en génie civil"
+              required
+            />
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="title">Métier visé</Label>
-              <Input
-                id="title"
-                name="title"
-                defaultValue={initialCv?.title ?? ""}
-                placeholder="ex: Ingénieure en génie civil"
+              <Label htmlFor="country_select">Pays de résidence</Label>
+              <select
+                id="country_select"
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
                 required
-              />
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="">Sélectionner un pays</option>
+                {COUNTRIES.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+                <option value={OTHER_OPTION}>Autre pays...</option>
+              </select>
+              {selectedCountry === OTHER_OPTION && (
+                <Input
+                  value={customCountry}
+                  onChange={(e) => setCustomCountry(e.target.value)}
+                  placeholder="Précisez votre pays"
+                  className="mt-2"
+                  required
+                />
+              )}
             </div>
+
             <div className="space-y-1.5">
-              <Label htmlFor="location">Résidence actuelle</Label>
+              <Label htmlFor="city_input">Ville</Label>
               <Input
-                id="location"
-                name="location"
-                defaultValue={initialCv?.location ?? ""}
-                placeholder="ex: Bruxelles, Belgique"
+                id="city_input"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="ex: Bruxelles, Paris, Kinshasa"
                 required
               />
             </div>
@@ -239,7 +378,7 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
         <CardHeader>
           <CardTitle className="text-lg">2. Compétences &amp; Langues</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="space-y-6">
           <div className="space-y-1.5">
             <Label htmlFor="skills">Compétences (séparées par virgules)</Label>
             <a
@@ -250,7 +389,6 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
             >
               Consulter la classification officielle des métiers &amp; compétences ESCO ↗
             </a>
-
             <Input
               id="skills"
               name="skills"
@@ -258,14 +396,116 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
               placeholder="Gestion de projet · Expert, CAO · Confirmé"
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="languages">Langues (séparées par virgules)</Label>
-            <Input
-              id="languages"
-              name="languages"
-              defaultValue={initialCv?.languages?.join(", ") ?? ""}
-              placeholder="Français C2, Anglais C1, Kirundi C2"
-            />
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <Label>Langues parlées &amp; niveau</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setLanguageRows((prev) => [
+                    ...prev,
+                    {
+                      selectedLanguage: "Anglais",
+                      customLanguage: "",
+                      level: 3,
+                    },
+                  ])
+                }
+              >
+                <Plus className="mr-1 h-4 w-4" /> Ajouter une langue
+              </Button>
+            </div>
+
+            <div className="space-y-2.5">
+              {languageRows.map((row, idx) => (
+                <div
+                  key={idx}
+                  className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center"
+                >
+                  <div className="space-y-2">
+                    <select
+                      aria-label="Choisir une langue"
+                      value={row.selectedLanguage}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setLanguageRows((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? { ...item, selectedLanguage: value }
+                              : item
+                          )
+                        );
+                      }}
+                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    >
+                      <option value="">Sélectionner une langue</option>
+                      {LANGUAGES.map((lang) => (
+                        <option key={lang} value={lang}>
+                          {lang}
+                        </option>
+                      ))}
+                      <option value={OTHER_OPTION}>Autre langue...</option>
+                    </select>
+                    {row.selectedLanguage === OTHER_OPTION && (
+                      <Input
+                        placeholder="Précisez la langue"
+                        value={row.customLanguage}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setLanguageRows((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, customLanguage: value }
+                                : item
+                            )
+                          );
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  <select
+                    aria-label="Choisir le niveau"
+                    value={row.level}
+                    onChange={(e) => {
+                      const nextLevel = Number(e.target.value) as LanguageLevel;
+                      setLanguageRows((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, level: nextLevel } : item
+                        )
+                      );
+                    }}
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    {LANGUAGE_LEVELS.map((lvl) => (
+                      <option key={lvl.value} value={lvl.value}>
+                        {lvl.display}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex items-center justify-between gap-2 sm:justify-start">
+                    <LanguageBars level={row.level} />
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    disabled={languageRows.length === 1}
+                    onClick={() =>
+                      setLanguageRows((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    aria-label="Supprimer cette langue"
+                  >
+                    <Trash2 className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </div>
+              ))}
+            </div>
           </div>
         </CardContent>
       </Card>

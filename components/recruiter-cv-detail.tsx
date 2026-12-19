@@ -19,6 +19,11 @@ import {
   type SearchableCv,
 } from "@/components/recruiter-talent-card";
 import { Badge } from "@/components/ui/badge";
+import {
+  getLanguageLevelMeta,
+  parseLanguageEntry,
+  type LanguageLevel,
+} from "@/lib/cv-options";
 
 type ExperienceItem = {
   title?: string;
@@ -30,6 +35,14 @@ type EducationItem = {
   degree?: string;
   institution?: string;
   period?: string;
+};
+
+const LEVEL_LABELS_EN: Record<LanguageLevel, string> = {
+  1: "Beginner",
+  2: "Intermediate",
+  3: "Fluent",
+  4: "Advanced",
+  5: "Native",
 };
 
 const GLASS_LIGHT =
@@ -352,23 +365,48 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
                         {isEn ? "Languages" : "Langues"}
                       </h2>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {languages.length > 0 ? (
-                        languages.map((l) => (
-                          <Badge
-                            key={l}
-                            variant="outline"
-                            className="rounded-full border-[#0066CC]/35 font-medium text-[#0066CC] dark:text-sky-300"
-                          >
-                            {l}
-                          </Badge>
-                        ))
-                      ) : (
-                        <p className="text-sm text-muted-foreground">
-                          {isEn ? "Not provided." : "Non renseigné."}
-                        </p>
-                      )}
-                    </div>
+                    {languages.length > 0 ? (
+                      <div className="space-y-3">
+                        {languages.map((raw) => {
+                          const parsed = parseLanguageEntry(raw);
+                          const meta = getLanguageLevelMeta(parsed.level);
+                          const label = isEn
+                            ? LEVEL_LABELS_EN[parsed.level]
+                            : meta.label;
+                          return (
+                            <div key={raw} className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2 text-xs">
+                                <span className="font-semibold text-foreground">
+                                  {parsed.name || raw}
+                                </span>
+                                <span className="text-muted-foreground">
+                                  {label} ({meta.cefr})
+                                </span>
+                              </div>
+                              <div
+                                className="grid grid-cols-5 gap-1.5"
+                                aria-label={`${parsed.name}: ${label} (${parsed.level}/5)`}
+                              >
+                                {[1, 2, 3, 4, 5].map((segment) => (
+                                  <span
+                                    key={segment}
+                                    className={`h-2 rounded-full transition-colors ${
+                                      segment <= parsed.level
+                                        ? "bg-[#0066CC]"
+                                        : "bg-slate-200 dark:bg-slate-700"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        {isEn ? "Not provided." : "Non renseigné."}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
