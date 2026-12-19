@@ -9,18 +9,32 @@ import {
   GraduationCap,
   Languages,
   MapPin,
+  RotateCcw,
   Search,
+  Tag,
 } from "lucide-react";
 import { ApplyOfferButton } from "@/components/apply-offer-button";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { CONTRACT_TYPES, COUNTRIES, SECTORS } from "@/lib/cv-options";
+
+export type OfferFilters = {
+  q: string;
+  country: string;
+  city: string;
+  contract: string;
+  sector: string;
+};
 
 export type PublicOffer = {
   id: string;
   title: string;
   company_name: string;
   location: string;
+  country?: string | null;
+  city?: string | null;
+  sector?: string | null;
   contract_type: string;
   work_mode: string;
   required_degree?: string | null;
@@ -32,6 +46,9 @@ export type PublicOffer = {
 
 const GLASS_LIGHT =
   "border border-slate-200/80 bg-white/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-15px_rgba(11,37,69,0.12)] dark:border-white/10 dark:bg-slate-900/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_-16px_rgba(0,0,0,0.5)]";
+
+const FILTER_SELECT_CLASS =
+  "flex h-10 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white backdrop-blur-md focus-visible:border-white/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/25 [&>option]:bg-[#0B2545] [&>option]:text-white";
 
 function HeroFlowLines() {
   return (
@@ -103,12 +120,12 @@ function LightFlowLines() {
 
 export function OffresContent({
   offers,
-  keyword,
+  filters,
   isLoggedIn,
   appliedOfferIds,
 }: {
   offers: PublicOffer[];
-  keyword: string;
+  filters: OfferFilters;
   isLoggedIn: boolean;
   appliedOfferIds: string[];
 }) {
@@ -116,9 +133,17 @@ export function OffresContent({
   const isEn = lang === "en";
   const appliedSet = new Set(appliedOfferIds);
 
+  const hasActiveFilters = Boolean(
+    filters.q ||
+      filters.country ||
+      filters.city ||
+      filters.contract ||
+      filters.sector
+  );
+
   return (
     <main className="overflow-x-clip bg-background">
-      {/* En-tête atmosphérique #0B2545 & recherche */}
+      {/* En-tête atmosphérique #0B2545 & recherche multi-critères */}
       <section className="relative overflow-hidden bg-[#0B2545] text-white">
         <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#0066CC]/32 blur-3xl" />
         <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#EAB308]/16 blur-3xl" />
@@ -139,25 +164,97 @@ export function OffresContent({
 
           <form
             method="GET"
-            className="flex max-w-xl flex-col gap-2.5 pt-2 sm:flex-row"
+            className="space-y-3 rounded-2xl border border-white/15 bg-white/8 p-4 backdrop-blur-md"
           >
-            <Input
-              name="q"
-              defaultValue={keyword}
-              placeholder={
-                isEn
-                  ? "Role, company or city (e.g. Bukavu, Data Analyst...)"
-                  : "Poste, entreprise ou ville (ex: Bukavu, Data Analyst...)"
-              }
-              className="h-11 rounded-xl border-white/20 bg-white/10 text-white placeholder:text-blue-100/65 backdrop-blur-md focus-visible:border-white/40 focus-visible:ring-white/20"
-            />
-            <button
-              type="submit"
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#0066CC] px-6 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/35 transition-colors hover:bg-[#0052A3]"
-            >
-              <Search className="mr-2 h-4 w-4" />
-              {isEn ? "Search" : "Rechercher"}
-            </button>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="sm:col-span-2">
+                <Input
+                  name="q"
+                  defaultValue={filters.q}
+                  placeholder={
+                    isEn
+                      ? "Role, company or keyword (e.g. Engineer, HR...)"
+                      : "Poste, entreprise ou mot-clé (ex: Ingénieur, RH...)"
+                  }
+                  className="h-10 rounded-xl border-white/20 bg-white/10 text-white placeholder:text-blue-100/65 backdrop-blur-md focus-visible:border-white/40 focus-visible:ring-white/20"
+                />
+              </div>
+
+              <select
+                name="country"
+                defaultValue={filters.country}
+                aria-label={isEn ? "Country" : "Pays"}
+                className={FILTER_SELECT_CLASS}
+              >
+                <option value="">
+                  {isEn ? "All countries" : "Tous les pays"}
+                </option>
+                {COUNTRIES.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+              </select>
+
+              <Input
+                name="city"
+                defaultValue={filters.city}
+                placeholder={isEn ? "City (e.g. Kinshasa)" : "Ville (ex: Kinshasa)"}
+                className="h-10 rounded-xl border-white/20 bg-white/10 text-white placeholder:text-blue-100/65 backdrop-blur-md focus-visible:border-white/40 focus-visible:ring-white/20"
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto]">
+              <select
+                name="contract"
+                defaultValue={filters.contract}
+                aria-label={isEn ? "Contract type" : "Type de contrat"}
+                className={FILTER_SELECT_CLASS}
+              >
+                <option value="">
+                  {isEn ? "All contract types" : "Tous les contrats"}
+                </option>
+                {CONTRACT_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                name="sector"
+                defaultValue={filters.sector}
+                aria-label={isEn ? "Sector" : "Secteur"}
+                className={FILTER_SELECT_CLASS}
+              >
+                <option value="">
+                  {isEn ? "All sectors" : "Tous les secteurs"}
+                </option>
+                {SECTORS.map((sector) => (
+                  <option key={sector} value={sector}>
+                    {sector}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="submit"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#0066CC] px-5 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/35 transition-colors hover:bg-[#0052A3]"
+              >
+                <Search className="mr-2 h-4 w-4" />
+                {isEn ? "Search" : "Rechercher"}
+              </button>
+
+              {hasActiveFilters && (
+                <Link
+                  href="/offres"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 text-sm font-medium text-blue-50 transition-colors hover:bg-white/20"
+                >
+                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                  {isEn ? "Reset" : "Réinitialiser"}
+                </Link>
+              )}
+            </div>
           </form>
         </div>
       </section>
@@ -179,18 +276,18 @@ export function OffresContent({
             <p className="text-sm text-muted-foreground">
               <span className="font-bold text-foreground">{offers.length}</span>{" "}
               {isEn ? "open position(s)" : "offre(s) ouverte(s)"}
-              {keyword
+              {filters.q
                 ? isEn
-                  ? ` for “${keyword}”`
-                  : ` pour « ${keyword} »`
+                  ? ` for “${filters.q}”`
+                  : ` pour « ${filters.q} »`
                 : ""}
             </p>
-            {keyword && (
+            {hasActiveFilters && (
               <Link
                 href="/offres"
                 className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-[#0066CC] transition-colors hover:bg-[#0066CC]/10 dark:text-sky-400"
               >
-                {isEn ? "Reset" : "Réinitialiser"}
+                {isEn ? "Clear all filters" : "Effacer tous les filtres"}
               </Link>
             )}
           </div>
@@ -209,6 +306,7 @@ export function OffresContent({
                 const skills = offer.required_skills ?? [];
                 const languages = offer.languages ?? [];
                 const hasMeta =
+                  Boolean(offer.sector) ||
                   Boolean(offer.required_degree) ||
                   Boolean(offer.experience_level) ||
                   languages.length > 0;
@@ -253,6 +351,12 @@ export function OffresContent({
 
                       {hasMeta && (
                         <div className="flex flex-wrap gap-2">
+                          {offer.sector && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/65 px-3 py-1 text-xs font-medium text-foreground dark:border-white/10 dark:bg-white/5">
+                              <Tag className="h-3.5 w-3.5 text-[#0066CC] dark:text-sky-400" />
+                              {offer.sector}
+                            </span>
+                          )}
                           {offer.required_degree && (
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/65 px-3 py-1 text-xs font-medium text-foreground dark:border-white/10 dark:bg-white/5">
                               <GraduationCap className="h-3.5 w-3.5 text-[#C8102E]" />

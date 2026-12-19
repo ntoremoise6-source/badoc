@@ -44,6 +44,43 @@ export const LANGUAGES = [
   "Russe",
 ] as const;
 
+export const AVAILABILITY_OPTIONS = [
+  "Disponible immédiatement",
+  "Sous 1 à 2 semaines",
+  "Préavis d'1 mois",
+  "Préavis de 2 mois",
+  "Préavis de 3 mois",
+  "Dans 3 à 6 mois",
+  "À convenir / En veille",
+] as const;
+
+export const CONTRACT_TYPES = [
+  "Stage",
+  "Mission ponctuelle / Expertise",
+  "Freelance / Consultant",
+  "Intérim / Remplacement",
+  "CDD",
+  "Volontariat / Mission humanitaire",
+  "CDI",
+] as const;
+
+export const WORK_MODES = ["Sur site", "Hybride", "Télétravail"] as const;
+
+export const SECTORS = [
+  "Ingénierie & BTP",
+  "Santé & Médical",
+  "Finance & Audit",
+  "Tech & Digital",
+  "Communication & Marketing",
+  "Ressources humaines",
+  "Éducation & Formation",
+  "ONG & Développement",
+  "Juridique & Gouvernance",
+  "Logistique & Supply Chain",
+  "Énergie & Mines",
+  "Autre",
+] as const;
+
 export type LanguageLevel = 1 | 2 | 3 | 4 | 5;
 
 export const LANGUAGE_LEVELS: {
@@ -94,7 +131,6 @@ export function parseLanguageEntry(raw: string): {
   let name = text;
   let levelText = "";
 
-  // Format normalisé : "Français — Langue maternelle (C2)"
   if (text.includes("—")) {
     const parts = text.split("—");
     name = parts[0].trim();
@@ -104,7 +140,6 @@ export function parseLanguageEntry(raw: string): {
     name = parts[0].trim();
     levelText = parts.slice(1).join(" - ").trim();
   } else {
-    // Ancien format : "Français C2" ou "Anglais B1"
     const match = text.match(/^(.+?)\s+(A1|A2|B1|B2|C1|C2)$/i);
     if (match) {
       name = match[1].trim();

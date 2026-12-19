@@ -43,7 +43,11 @@ export async function createJobOfferAction(
     String(formData.get("companyName") ?? "").trim() ||
     profile.company_name ||
     "Organisation";
-  const location = String(formData.get("location") ?? "").trim();
+  const country = String(formData.get("country") ?? "").trim();
+  const city = String(formData.get("city") ?? "").trim();
+  const rawLocation = String(formData.get("location") ?? "").trim();
+  const location = [city, country].filter(Boolean).join(", ") || rawLocation;
+  const sector = String(formData.get("sector") ?? "").trim();
   const contractType = String(formData.get("contractType") ?? "CDI").trim();
   const workMode = String(formData.get("workMode") ?? "Sur site").trim();
   const requiredDegree = String(formData.get("requiredDegree") ?? "").trim();
@@ -53,7 +57,9 @@ export async function createJobOfferAction(
   const skillsRaw = String(formData.get("requiredSkills") ?? "");
 
   if (!title || !location || !description) {
-    return { error: "Veuillez remplir le titre, le lieu et la description." };
+    return {
+      error: "Veuillez remplir le titre, le pays, la ville et la description.",
+    };
   }
 
   const requiredSkills = skillsRaw
@@ -71,6 +77,9 @@ export async function createJobOfferAction(
     title,
     company_name: companyName,
     location,
+    country: country || null,
+    city: city || null,
+    sector: sector || null,
     contract_type: contractType,
     work_mode: workMode,
     required_degree: requiredDegree || null,
