@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { HeroParallaxImage } from "@/components/hero-parallax-image";
 import {
@@ -454,20 +453,18 @@ export function HomeContent({
           </div>
 
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/8 p-2 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3)]">
-              <div className="overflow-hidden rounded-2xl bg-[#071930]">
-               <HeroParallaxImage
-  src="/hero-badoc.jpeg"
-  alt="Professionnels BADOC — ingénieur, cadre d'entreprise et médecin"
-/>
-                <div className="px-6 py-4 text-white">
-                  <p className="text-[11px] font-bold tracking-wider text-[#EAB308] uppercase">
-                    {t.hero.photoTag}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-blue-50/95">
-                    {t.hero.photoCaption}
-                  </p>
-                </div>
+            <div className="overflow-hidden rounded-3xl border border-white/20 bg-[#071930] shadow-[0_24px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.25)]">
+              <HeroParallaxImage
+                src="/hero-badoc.jpeg"
+                alt="Professionnels BADOC — ingénieur, cadre d'entreprise et médecin"
+              />
+              <div className="px-6 py-4 text-white">
+                <p className="text-[11px] font-bold tracking-wider text-[#EAB308] uppercase">
+                  {t.hero.photoTag}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-blue-50/95">
+                  {t.hero.photoCaption}
+                </p>
               </div>
             </div>
           </div>
@@ -618,7 +615,9 @@ export function HomeContent({
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <span className={`text-xs font-semibold ${offer.accentClass}`}>
+                          <span
+                            className={`text-xs font-semibold ${offer.accentClass}`}
+                          >
                             {offer.location}
                           </span>
                           <Badge
