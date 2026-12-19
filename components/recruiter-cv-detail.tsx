@@ -128,7 +128,7 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-white backdrop-blur-md">
+              <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold tracking-wide font-semibold text-white backdrop-blur-md">
                 {cv.public_ref} ·{" "}
                 {cv.visibility === "anonymized"
                   ? isEn

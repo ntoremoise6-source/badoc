@@ -272,7 +272,7 @@ export default function CommentCaMarchePage() {
                   <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#0066CC]/12 blur-2xl" />
                   <div className="relative space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-[#0066CC]/12 px-2.5 py-1 font-mono text-xs font-bold text-[#0066CC] dark:bg-[#0066CC]/25 dark:text-sky-300">
+                      <span className="rounded-full bg-[#0066CC]/12 px-2.5 py-1 font-semibold tracking-wide font-bold text-[#0066CC] dark:bg-[#0066CC]/25 dark:text-sky-300">
                         {isEn ? `STEP ${item.step}` : `ÉTAPE ${item.step}`}
                       </span>
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0066CC] text-white shadow-md shadow-[#0066CC]/30">
@@ -329,7 +329,7 @@ export default function CommentCaMarchePage() {
                   <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#C8102E]/18 blur-2xl" />
                   <div className="relative space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-[#EAB308] px-2.5 py-1 font-mono text-xs font-bold text-slate-950">
+                      <span className="rounded-full bg-[#EAB308] px-2.5 py-1 font-semibold tracking-wide font-bold text-slate-950">
                         {isEn ? `STEP ${item.step}` : `ÉTAPE ${item.step}`}
                       </span>
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C8102E] text-white shadow-md shadow-[#C8102E]/30">

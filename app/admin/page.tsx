@@ -179,7 +179,7 @@ export default async function AdminPage() {
             <Card key={cv.id}>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="font-mono text-xs">
+                  <Badge variant="outline" className="font-semibold tracking-wide">
                     {cv.public_ref} · {cv.visibility}
                   </Badge>
                   {cv.is_verified ? (

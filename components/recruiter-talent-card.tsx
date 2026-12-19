@@ -51,7 +51,7 @@ const isEn = lang === "en";
     <Card className="border-border/80 transition-all hover:border-[#0066CC]/40">
       <CardHeader className="space-y-2 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="outline" className="font-mono text-xs">
+          <Badge variant="outline" className="font-semibold tracking-wide">
             {cv.public_ref} ·{" "}
             {cv.visibility === "anonymized" ? "Anonyme" : "Public"}
           </Badge>

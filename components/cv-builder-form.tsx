@@ -98,7 +98,7 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
             </CardDescription>
           </div>
           {initialCv?.public_ref && (
-            <Badge variant="outline" className="font-mono text-xs">
+            <Badge variant="outline" className="font-semibold tracking-wide">
               {initialCv.public_ref}
             </Badge>
           )}

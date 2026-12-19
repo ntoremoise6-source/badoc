@@ -190,7 +190,7 @@ export function ProfilePreviewCard({
             />
             <div className="relative z-10 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge className="rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] font-semibold text-white">
+                <Badge className="rounded-full bg-white/15 px-3 py-1 font-semibold tracking-wide font-semibold text-white">
                   {publicRef}
                 </Badge>
                 {isVerified && (
