@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check, Mail } from "lucide-react";
 import { markMessageReadAction } from "@/app/mon-cv/actions";
@@ -108,11 +109,19 @@ export default async function MonCvPage() {
               Gérez votre parcours, vos justificatifs et vos messages recruteurs.
             </p>
           </div>
-          {unreadCount > 0 && (
-            <Badge className="rounded-full bg-[#C8102E] px-3.5 py-1 text-xs font-bold text-white shadow-md shadow-[#C8102E]/30">
-              {unreadCount} nouveau(x) message(s)
-            </Badge>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {unreadCount > 0 && (
+              <Badge className="rounded-full bg-[#C8102E] px-3.5 py-1 text-xs font-bold text-white shadow-md shadow-[#C8102E]/30">
+                {unreadCount} nouveau(x) message(s)
+              </Badge>
+            )}
+            <Link
+              href="/mot-de-passe"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+            >
+              Changer mon mot de passe
+            </Link>
+          </div>
         </div>
       </section>
 

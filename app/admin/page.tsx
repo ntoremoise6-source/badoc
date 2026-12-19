@@ -131,17 +131,25 @@ export default async function AdminPage() {
         </svg>
 
         <div className="relative mx-auto max-w-5xl space-y-5 px-4 sm:px-6">
-          <div className="space-y-2">
-            <Badge className="rounded-full bg-[#C8102E] px-3.5 py-1 text-xs font-bold text-white">
-              Administration BADOC
-            </Badge>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white">
-              Validation des comptes &amp; profils
-            </h1>
-            <p className="text-sm text-blue-100/85">
-              Approuvez les entreprises recruteuses, vérifiez les justificatifs
-              et certifiez les CV.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-2">
+              <Badge className="rounded-full bg-[#C8102E] px-3.5 py-1 text-xs font-bold text-white">
+                Administration BADOC
+              </Badge>
+              <h1 className="text-3xl font-extrabold tracking-tight text-white">
+                Validation des comptes &amp; profils
+              </h1>
+              <p className="text-sm text-blue-100/85">
+                Approuvez les entreprises recruteuses, vérifiez les justificatifs
+                et certifiez les CV.
+              </p>
+            </div>
+            <Link
+              href="/mot-de-passe"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+            >
+              Changer mon mot de passe
+            </Link>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-4">

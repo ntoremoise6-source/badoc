@@ -118,12 +118,20 @@ export default async function EspaceRecruteurPage() {
             </p>
           </div>
 
-          <Link
-            href="/recruteurs"
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
-          >
-            Rechercher des profils
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/mot-de-passe"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+            >
+              Changer mon mot de passe
+            </Link>
+            <Link
+              href="/recruteurs"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/20"
+            >
+              Rechercher des profils
+            </Link>
+          </div>
         </div>
       </section>
 
