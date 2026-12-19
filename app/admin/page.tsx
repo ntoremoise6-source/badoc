@@ -14,11 +14,13 @@ import {
   updateRecruiterStatusAction,
 } from "@/app/admin/actions";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 
 export const instant = false;
+
+const GLASS_LIGHT =
+  "border border-slate-200/80 bg-white/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-15px_rgba(11,37,69,0.12)] dark:border-white/10 dark:bg-slate-900/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_-16px_rgba(0,0,0,0.5)]";
 
 export default async function AdminPage() {
   const supabase = await createServerSupabaseClient();
@@ -59,178 +61,248 @@ export default async function AdminPage() {
 
   const recruiterList = recruiters ?? [];
   const cvList = cvs ?? [];
+  const pendingRecruiters = recruiterList.filter(
+    (r) => r.recruiter_status === "pending"
+  ).length;
+  const verifiedCvs = cvList.filter((c) => c.is_verified).length;
 
   return (
-    <main className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
-      <div className="space-y-2">
-        <Badge className="bg-[#C8102E]/10 text-[#C8102E] dark:text-rose-400">
-          Administration BADOC
-        </Badge>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Validation des comptes &amp; profils
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Approuvez les entreprises recruteuses et certifiez les CV vérifiés.
-        </p>
+    <main className="overflow-x-clip bg-slate-50 dark:bg-slate-950/90">
+      {/* En-tête atmosphérique #0B2545 */}
+      <section className="relative overflow-hidden bg-[#0B2545] py-12 text-white">
+        <div className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#C8102E]/26 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -bottom-16 h-64 w-64 rounded-full bg-[#0066CC]/30 blur-3xl" />
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 1440 220"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <path
+            d="M-60 180 C 340 40, 760 220, 1180 80 C 1320 35, 1420 65, 1500 30"
+            stroke="#38BDF8"
+            strokeWidth="1.2"
+            strokeOpacity="0.28"
+          />
+          <circle cx="1180" cy="80" r="3" fill="#EAB308" fillOpacity="0.7" />
+        </svg>
+
+        <div className="relative mx-auto max-w-5xl space-y-5 px-4 sm:px-6">
+          <div className="space-y-2">
+            <Badge className="rounded-full bg-[#C8102E] px-3.5 py-1 text-xs font-bold text-white">
+              Administration BADOC
+            </Badge>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">
+              Validation des comptes &amp; profils
+            </h1>
+            <p className="text-sm text-blue-100/85">
+              Approuvez les entreprises recruteuses et certifiez les CV vérifiés.
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl border border-white/12 bg-white/7 px-4 py-3 backdrop-blur-md">
+              <p className="text-2xl font-extrabold text-white">
+                {recruiterList.length}
+              </p>
+              <p className="text-xs text-blue-100/80">Recruteurs inscrits</p>
+            </div>
+            <div className="rounded-2xl border border-white/12 bg-white/7 px-4 py-3 backdrop-blur-md">
+              <p className="text-2xl font-extrabold text-[#EAB308]">
+                {pendingRecruiters}
+              </p>
+              <p className="text-xs text-blue-100/80">En attente</p>
+            </div>
+            <div className="rounded-2xl border border-white/12 bg-white/7 px-4 py-3 backdrop-blur-md">
+              <p className="text-2xl font-extrabold text-white">
+                {cvList.length}
+              </p>
+              <p className="text-xs text-blue-100/80">Profils Talents</p>
+            </div>
+            <div className="rounded-2xl border border-white/12 bg-white/7 px-4 py-3 backdrop-blur-md">
+              <p className="text-2xl font-extrabold text-emerald-400">
+                {verifiedCvs}
+              </p>
+              <p className="text-xs text-blue-100/80">CV vérifiés</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Ligne tricolore BADOC */}
+      <div className="grid h-1 w-full grid-cols-3">
+        <div className="bg-[#0066CC]" />
+        <div className="bg-[#EAB308]" />
+        <div className="bg-[#C8102E]" />
       </div>
 
-      {/* 1. Validation des recruteurs */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-[#0066CC]" />
-          <h2 className="text-xl font-semibold">
-            Recruteurs ({recruiterList.length})
-          </h2>
-        </div>
-
-        {recruiterList.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="py-8 text-center text-sm text-muted-foreground">
-              Aucun compte recruteur inscrit pour le moment.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {recruiterList.map((rec) => (
-              <Card key={rec.id}>
-                <CardHeader className="space-y-2 pb-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-base">
-                      {rec.company_name || "Organisation sans nom"}
-                    </CardTitle>
-                    {rec.recruiter_status === "approved" && (
-                      <Badge className="gap-1 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Validé
-                      </Badge>
-                    )}
-                    {rec.recruiter_status === "pending" && (
-                      <Badge className="gap-1 bg-[#EAB308]/20 text-amber-800 dark:text-amber-300">
-                        <Clock className="h-3.5 w-3.5" />
-                        En attente
-                      </Badge>
-                    )}
-                    {rec.recruiter_status === "rejected" && (
-                      <Badge className="gap-1 bg-[#C8102E]/10 text-[#C8102E]">
-                        <XCircle className="h-3.5 w-3.5" />
-                        Refusé
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {rec.full_name} · {rec.email}
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {rec.company_website && (
-                    <a
-                      href={rec.company_website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#0066CC] hover:underline"
-                    >
-                      {rec.company_website}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-
-                  <div className="flex flex-wrap gap-2">
-                    {rec.recruiter_status !== "approved" && (
-                      <form action={updateRecruiterStatusAction}>
-                        <input type="hidden" name="profileId" value={rec.id} />
-                        <input type="hidden" name="status" value="approved" />
-                        <Button
-                          type="submit"
-                          size="sm"
-                          className="bg-[#0066CC] text-white hover:bg-[#0052A3]"
-                        >
-                          Approuver
-                        </Button>
-                      </form>
-                    )}
-                    {rec.recruiter_status !== "rejected" && (
-                      <form action={updateRecruiterStatusAction}>
-                        <input type="hidden" name="profileId" value={rec.id} />
-                        <input type="hidden" name="status" value="rejected" />
-                        <Button type="submit" size="sm" variant="outline">
-                          Refuser
-                        </Button>
-                      </form>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+      <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
+        {/* 1. Validation des recruteurs */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0066CC] text-white shadow-md shadow-[#0066CC]/25">
+              <Building2 className="h-4 w-4" />
+            </span>
+            <h2 className="text-xl font-bold text-foreground">
+              Recruteurs ({recruiterList.length})
+            </h2>
           </div>
-        )}
-      </section>
 
-      {/* 2. Certification des CV Talents */}
-      <section className="space-y-4 border-t pt-8">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-[#0066CC]" />
-          <h2 className="text-xl font-semibold">
-            Profils Talents ({cvList.length})
-          </h2>
-        </div>
+          {recruiterList.length === 0 ? (
+            <div className={`rounded-2xl p-8 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}>
+              Aucun compte recruteur inscrit pour le moment.
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {recruiterList.map((rec) => (
+                <div key={rec.id} className={`rounded-2xl p-5 ${GLASS_LIGHT}`}>
+                  <div className="space-y-2 pb-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-foreground">
+                        {rec.company_name || "Organisation sans nom"}
+                      </h3>
+                      {rec.recruiter_status === "approved" && (
+                        <Badge className="gap-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Validé
+                        </Badge>
+                      )}
+                      {rec.recruiter_status === "pending" && (
+                        <Badge className="gap-1 rounded-full bg-[#EAB308]/20 text-amber-800 dark:text-amber-300">
+                          <Clock className="h-3.5 w-3.5" />
+                          En attente
+                        </Badge>
+                      )}
+                      {rec.recruiter_status === "rejected" && (
+                        <Badge className="gap-1 rounded-full bg-[#C8102E]/12 text-[#C8102E] dark:text-rose-400">
+                          <XCircle className="h-3.5 w-3.5" />
+                          Refusé
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {rec.full_name} · {rec.email}
+                    </p>
+                  </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {cvList.map((cv) => (
-            <Card key={cv.id}>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="font-semibold tracking-wide">
-                    {cv.public_ref} · {cv.visibility}
-                  </Badge>
-                  {cv.is_verified ? (
-                    <Badge className="bg-emerald-600/10 text-emerald-700 dark:text-emerald-400">
-                      Vérifié
+                  <div className="space-y-4">
+                    {rec.company_website && (
+                      <a
+                        href={rec.company_website}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#0066CC] hover:underline dark:text-sky-400"
+                      >
+                        {rec.company_website}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+
+                    <div className="flex flex-wrap gap-2">
+                      {rec.recruiter_status !== "approved" && (
+                        <form action={updateRecruiterStatusAction}>
+                          <input type="hidden" name="profileId" value={rec.id} />
+                          <input type="hidden" name="status" value="approved" />
+                          <button
+                            type="submit"
+                            className="inline-flex h-9 items-center justify-center rounded-xl bg-[#0066CC] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0052A3]"
+                          >
+                            Approuver
+                          </button>
+                        </form>
+                      )}
+                      {rec.recruiter_status !== "rejected" && (
+                        <form action={updateRecruiterStatusAction}>
+                          <input type="hidden" name="profileId" value={rec.id} />
+                          <input type="hidden" name="status" value="rejected" />
+                          <Button type="submit" size="sm" variant="outline">
+                            Refuser
+                          </Button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 2. Certification des CV Talents */}
+        <section className="space-y-4 border-t border-slate-200/80 pt-8 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0066CC] text-white shadow-md shadow-[#0066CC]/25">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <h2 className="text-xl font-bold text-foreground">
+              Profils Talents ({cvList.length})
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {cvList.map((cv) => (
+              <div key={cv.id} className={`rounded-2xl p-5 ${GLASS_LIGHT}`}>
+                <div className="space-y-2 pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge
+                      variant="outline"
+                      className="rounded-full font-semibold tracking-wide"
+                    >
+                      {cv.public_ref} · {cv.visibility}
                     </Badge>
-                  ) : (
-                    <Badge variant="secondary">Non vérifié</Badge>
+                    {cv.is_verified ? (
+                      <Badge className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                        Vérifié
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="rounded-full">
+                        Non vérifié
+                      </Badge>
+                    )}
+                  </div>
+                  <h3 className="pt-1 text-base font-bold text-foreground">
+                    {cv.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">{cv.location}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <form action={toggleCvVerifiedAction}>
+                    <input type="hidden" name="cvId" value={cv.id} />
+                    <input
+                      type="hidden"
+                      name="nextVerified"
+                      value={cv.is_verified ? "false" : "true"}
+                    />
+                    {cv.is_verified ? (
+                      <Button type="submit" size="sm" variant="outline">
+                        Retirer le badge
+                      </Button>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="inline-flex h-9 items-center justify-center rounded-xl bg-[#0066CC] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0052A3]"
+                      >
+                        Valider le profil
+                      </button>
+                    )}
+                  </form>
+
+                  {cv.visibility !== "private" && (
+                    <Link
+                      href={`/recruteurs/${cv.id}`}
+                      className="inline-flex h-9 items-center justify-center rounded-xl px-3 text-xs font-semibold text-[#0066CC] transition-colors hover:bg-[#0066CC]/10 dark:text-sky-400"
+                    >
+                      Voir le CV
+                    </Link>
                   )}
                 </div>
-                <CardTitle className="pt-1 text-base">{cv.title}</CardTitle>
-                <p className="text-xs text-muted-foreground">{cv.location}</p>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-2 pt-2">
-                <form action={toggleCvVerifiedAction}>
-                  <input type="hidden" name="cvId" value={cv.id} />
-                  <input
-                    type="hidden"
-                    name="nextVerified"
-                    value={cv.is_verified ? "false" : "true"}
-                  />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    variant={cv.is_verified ? "outline" : "default"}
-                    className={
-                      cv.is_verified
-                        ? ""
-                        : "bg-[#0066CC] text-white hover:bg-[#0052A3]"
-                    }
-                  >
-                    {cv.is_verified ? "Retirer le badge" : "Valider le profil"}
-                  </Button>
-                </form>
-
-                {cv.visibility !== "private" && (
-                  <Link
-                    href={`/recruteurs/${cv.id}`}
-                    className={buttonVariants({
-                      variant: "ghost",
-                      size: "sm",
-                    })}
-                  >
-                    Voir le CV
-                  </Link>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
