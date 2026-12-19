@@ -5,7 +5,6 @@ import { ArrowRight, Briefcase, Building2, MapPin, Search } from "lucide-react";
 import { ApplyOfferButton } from "@/components/apply-offer-button";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 export type PublicOffer = {
@@ -18,6 +17,70 @@ export type PublicOffer = {
   description: string;
   required_skills: string[] | null;
 };
+
+const GLASS_LIGHT =
+  "border border-slate-200/80 bg-white/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-15px_rgba(11,37,69,0.12)] dark:border-white/10 dark:bg-slate-900/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_-16px_rgba(0,0,0,0.5)]";
+
+function HeroFlowLines() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox="0 0 1440 400"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <path
+        d="M-60 290 C 280 90, 680 390, 1060 165 C 1250 65, 1380 120, 1500 60"
+        stroke="url(#offresHeroLine)"
+        strokeWidth="1.25"
+        strokeOpacity="0.4"
+      />
+      <path
+        d="M-40 120 C 340 330, 760 40, 1180 250 C 1320 320, 1410 270, 1500 210"
+        stroke="#EAB308"
+        strokeWidth="1"
+        strokeOpacity="0.3"
+      />
+      <circle cx="1060" cy="165" r="3.5" fill="#EAB308" fillOpacity="0.72" />
+      <circle cx="1180" cy="250" r="3" fill="#38BDF8" fillOpacity="0.7" />
+      <defs>
+        <linearGradient id="offresHeroLine" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0066CC" stopOpacity="0.1" />
+          <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#EAB308" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+function LightFlowLines() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox="0 0 1440 700"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <path
+        d="M-80 180 C 280 50, 620 330, 980 150 C 1220 30, 1360 150, 1520 90"
+        stroke="#0066CC"
+        strokeWidth="1.25"
+        strokeOpacity="0.15"
+      />
+      <path
+        d="M-60 520 C 320 340, 720 600, 1120 420 C 1300 340, 1410 410, 1520 360"
+        stroke="#EAB308"
+        strokeWidth="1.1"
+        strokeOpacity="0.2"
+      />
+      <circle cx="980" cy="150" r="3" fill="#0066CC" fillOpacity="0.35" />
+      <circle cx="1120" cy="420" r="3" fill="#EAB308" fillOpacity="0.45" />
+    </svg>
+  );
+}
 
 export function OffresContent({
   offers,
@@ -36,16 +99,20 @@ export function OffresContent({
 
   return (
     <main className="overflow-x-clip bg-background">
-      {/* En-tête & recherche */}
-      <section className="bg-linear-to-b from-[#0066CC]/12 via-background to-background">
-        <div className="mx-auto max-w-5xl space-y-5 px-4 py-16 sm:px-6">
-          <Badge className="rounded-full bg-[#EAB308] px-3.5 py-1 text-xs font-bold tracking-wide text-slate-950 uppercase shadow-sm">
+      {/* En-tête atmosphérique #0B2545 & recherche */}
+      <section className="relative overflow-hidden bg-[#0B2545] text-white">
+        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#0066CC]/32 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#EAB308]/16 blur-3xl" />
+        <HeroFlowLines />
+
+        <div className="relative mx-auto max-w-5xl space-y-5 px-4 py-16 sm:px-6 sm:py-20">
+          <Badge className="rounded-full bg-[#EAB308] px-3.5 py-1 text-xs font-bold tracking-wide text-slate-950 uppercase shadow-md shadow-[#EAB308]/25">
             {isEn ? "BADOC Opportunities" : "Opportunités BADOC"}
           </Badge>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
             {isEn ? "Jobs & missions" : "Offres d'emploi & missions"}
           </h1>
-          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="max-w-2xl text-base leading-relaxed text-blue-100/85">
             {isEn
               ? "Apply in one click with your BADOC CV to verified companies, NGOs, and institutions."
               : "Postulez en un clic avec votre CV BADOC auprès d'entreprises, ONG et institutions vérifiées."}
@@ -63,11 +130,11 @@ export function OffresContent({
                   ? "Role, company or city (e.g. Bukavu, Data Analyst...)"
                   : "Poste, entreprise ou ville (ex: Bukavu, Data Analyst...)"
               }
-              className="h-11 rounded-xl border-border/80 bg-background"
+              className="h-11 rounded-xl border-white/20 bg-white/10 text-white placeholder:text-blue-100/65 backdrop-blur-md focus-visible:border-white/40 focus-visible:ring-white/20"
             />
             <button
               type="submit"
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#0066CC] px-6 text-sm font-semibold text-white shadow-md shadow-[#0066CC]/25 transition-colors hover:bg-[#0052A3]"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#0066CC] px-6 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/35 transition-colors hover:bg-[#0052A3]"
             >
               <Search className="mr-2 h-4 w-4" />
               {isEn ? "Search" : "Rechercher"}
@@ -83,9 +150,12 @@ export function OffresContent({
         <div className="bg-[#C8102E]" />
       </div>
 
-      {/* Liste des offres sur fond ardoise */}
-      <section className="bg-slate-100 py-14 dark:bg-slate-900/70">
-        <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
+      {/* Liste des offres liquid mirror + lignes fluides */}
+      <section className="relative overflow-hidden bg-slate-50 py-14 dark:bg-slate-950/90 sm:py-16">
+        <div className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#0066CC]/8 blur-3xl dark:bg-[#0066CC]/14" />
+        <LightFlowLines />
+
+        <div className="relative mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
               <span className="font-bold text-foreground">{offers.length}</span>{" "}
@@ -107,52 +177,53 @@ export function OffresContent({
           </div>
 
           {offers.length === 0 ? (
-            <Card className="rounded-2xl border-2 border-dashed border-border bg-card">
-              <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                {isEn
-                  ? "No published job offer matches your search yet."
-                  : "Aucune offre publiée ne correspond à votre recherche pour le moment."}
-              </CardContent>
-            </Card>
+            <div className={`rounded-2xl p-12 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}>
+              {isEn
+                ? "No published job offer matches your search yet."
+                : "Aucune offre publiée ne correspond à votre recherche pour le moment."}
+            </div>
           ) : (
             <div className="grid gap-5">
               {offers.map((offer, index) => {
                 const skills = offer.required_skills ?? [];
                 const isBlue = index % 2 === 0;
                 return (
-                  <Card
+                  <article
                     key={offer.id}
-                    className={`rounded-2xl border border-border/80 border-l-4 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
-                      isBlue ? "border-l-[#0066CC]" : "border-l-[#C8102E]"
-                    }`}
+                    className={`group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${GLASS_LIGHT}`}
                   >
-                    <CardHeader className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Badge
-                          className={`rounded-full px-3 py-0.5 text-xs font-semibold text-white ${
-                            isBlue ? "bg-[#0066CC]" : "bg-[#C8102E]"
-                          }`}
-                        >
-                          <Briefcase className="mr-1.5 h-3.5 w-3.5" />
-                          {offer.contract_type} · {offer.work_mode}
-                        </Badge>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground/80">
-                          <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
-                          {offer.location}
-                        </span>
+                    <div
+                      className={`pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full blur-2xl ${
+                        isBlue ? "bg-[#0066CC]/12" : "bg-[#C8102E]/12"
+                      }`}
+                    />
+                    <div className="relative space-y-4">
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Badge
+                            className={`rounded-full px-3 py-0.5 text-xs font-semibold text-white shadow-sm ${
+                              isBlue ? "bg-[#0066CC]" : "bg-[#C8102E]"
+                            }`}
+                          >
+                            <Briefcase className="mr-1.5 h-3.5 w-3.5" />
+                            {offer.contract_type} · {offer.work_mode}
+                          </Badge>
+                          <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground/80">
+                            <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
+                            {offer.location}
+                          </span>
+                        </div>
+
+                        <h2 className="text-xl font-bold text-foreground">
+                          {offer.title}
+                        </h2>
+
+                        <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                          <Building2 className="h-4 w-4 text-[#0066CC] dark:text-sky-400" />
+                          {offer.company_name}
+                        </p>
                       </div>
 
-                      <CardTitle className="text-xl font-bold">
-                        {offer.title}
-                      </CardTitle>
-
-                      <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                        <Building2 className="h-4 w-4 text-[#0066CC] dark:text-sky-400" />
-                        {offer.company_name}
-                      </p>
-                    </CardHeader>
-
-                    <CardContent className="space-y-4">
                       <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                         {offer.description}
                       </p>
@@ -178,8 +249,8 @@ export function OffresContent({
                           alreadyApplied={appliedSet.has(offer.id)}
                         />
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </article>
                 );
               })}
             </div>
@@ -187,9 +258,26 @@ export function OffresContent({
         </div>
       </section>
 
-      {/* Bandeau recruteur bleu profond */}
-      <section className="bg-[#0B2545] py-14 text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
+      {/* Bandeau recruteur bleu profond + courbe lumineuse */}
+      <section className="relative overflow-hidden bg-[#0B2545] py-14 text-white">
+        <div className="pointer-events-none absolute -top-16 -left-16 h-60 w-60 rounded-full bg-[#0066CC]/30 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 -bottom-16 h-60 w-60 rounded-full bg-[#EAB308]/18 blur-3xl" />
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 1440 180"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M-60 150 C 360 20, 920 190, 1500 40"
+            stroke="#EAB308"
+            strokeWidth="1.2"
+            strokeOpacity="0.25"
+          />
+        </svg>
+
+        <div className="relative mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
           <div className="space-y-1.5">
             <p className="text-lg font-bold text-white sm:text-xl">
               {isEn
@@ -204,7 +292,7 @@ export function OffresContent({
           </div>
           <Link
             href="/espace-recruteur"
-            className="group inline-flex h-11 items-center justify-center rounded-xl bg-[#EAB308] px-6 text-sm font-bold text-slate-950 shadow-md transition-colors hover:bg-amber-400"
+            className="group inline-flex h-11 items-center justify-center rounded-xl bg-[#EAB308] px-6 text-sm font-bold text-slate-950 shadow-lg shadow-[#EAB308]/25 transition-colors hover:bg-amber-400"
           >
             {isEn ? "Post a job offer" : "Publier une offre"}
             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
