@@ -26,6 +26,7 @@ export async function saveCvAction(
   const firstName = String(formData.get("first_name") ?? "").trim();
   const lastName = String(formData.get("last_name") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
+  const sector = String(formData.get("sector") ?? "").trim();
   const country = String(formData.get("country") ?? "").trim();
   const city = String(formData.get("city") ?? "").trim();
   const rawLocation = String(formData.get("location") ?? "").trim();
@@ -74,6 +75,7 @@ export async function saveCvAction(
       first_name: firstName,
       last_name: lastName,
       title,
+      sector: sector || null,
       location,
       country: country || null,
       city: city || null,

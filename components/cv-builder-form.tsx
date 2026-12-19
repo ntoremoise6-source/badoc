@@ -17,9 +17,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  AVAILABILITY_OPTIONS,
   COUNTRIES,
   LANGUAGE_LEVELS,
   LANGUAGES,
+  SECTORS,
   formatLanguageEntry,
   getLanguageLevelMeta,
   parseLanguageEntry,
@@ -49,6 +51,7 @@ export type TalentCv = {
   first_name?: string | null;
   last_name?: string | null;
   title: string;
+  sector?: string | null;
   location: string;
   country?: string | null;
   city?: string | null;
@@ -143,6 +146,14 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
   const combinedLocation = [city.trim(), resolvedCountry]
     .filter(Boolean)
     .join(", ");
+
+  // Disponibilité initiale (préserve une éventuelle ancienne valeur personnalisée)
+  const rawAvailability = initialCv?.availability?.trim() ?? "";
+  const hasCustomAvailability =
+    Boolean(rawAvailability) &&
+    !AVAILABILITY_OPTIONS.includes(
+      rawAvailability as (typeof AVAILABILITY_OPTIONS)[number]
+    );
 
   // Initialisation Langues
   const [languageRows, setLanguageRows] = React.useState<LanguageRow[]>(() =>
@@ -265,15 +276,35 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
             recruteurs si vous choisissez le mode <strong>Anonymisé</strong>.
           </p>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="title">Métier visé</Label>
-            <Input
-              id="title"
-              name="title"
-              defaultValue={initialCv?.title ?? ""}
-              placeholder="ex: Ingénieure en génie civil"
-              required
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="title">Métier visé</Label>
+              <Input
+                id="title"
+                name="title"
+                defaultValue={initialCv?.title ?? ""}
+                placeholder="ex: Ingénieure en génie civil"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="sector">Secteur d&apos;activité</Label>
+              <select
+                id="sector"
+                name="sector"
+                defaultValue={initialCv?.sector ?? ""}
+                required
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="">Sélectionner un secteur</option>
+                {SECTORS.map((sector) => (
+                  <option key={sector} value={sector}>
+                    {sector}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -320,13 +351,21 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="availability">Disponibilité</Label>
-              <Input
+              <select
                 id="availability"
                 name="availability"
-                defaultValue={
-                  initialCv?.availability ?? "Disponible immédiatement"
-                }
-              />
+                defaultValue={rawAvailability || "Disponible immédiatement"}
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                {hasCustomAvailability && (
+                  <option value={rawAvailability}>{rawAvailability}</option>
+                )}
+                {AVAILABILITY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="flex items-end pb-2">
               <label className="flex items-center gap-2 text-sm">
