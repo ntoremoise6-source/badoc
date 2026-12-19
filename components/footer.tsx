@@ -16,11 +16,19 @@ export function Footer() {
           <div className="space-y-3">
             <Link href="/" className="flex items-center">
               <Image
-                src="/BADOC-LOGO-1.png"
+                src="/badoc-logo-dark.png"
                 alt="BADOC - La synergie des compétences"
-                width={240}
-                height={80}
-                className="h-16 w-auto object-contain"
+                width={220}
+                height={71}
+                className="block h-14 w-auto object-contain dark:hidden"
+                priority
+              />
+              <Image
+                src="/badoc-logo-light.png"
+                alt="BADOC - La synergie des compétences"
+                width={220}
+                height={71}
+                className="hidden h-14 w-auto object-contain dark:block"
                 priority
               />
             </Link>
@@ -32,7 +40,7 @@ export function Footer() {
             <h3 className="text-sm font-semibold">
               {isEn ? "Platform" : "Plateforme"}
             </h3>
-                        <ul className="space-y-2 text-sm text-muted-foreground">
+            <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link
                   href="/comment-ca-marche"
@@ -62,7 +70,6 @@ export function Footer() {
                 </Link>
               </li>
             </ul>
-
           </div>
 
           {/* Informations */}
@@ -70,7 +77,7 @@ export function Footer() {
             <h3 className="text-sm font-semibold">
               {isEn ? "Legal" : "Informations"}
             </h3>
-                        <ul className="space-y-2 text-sm text-muted-foreground">
+            <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/cgu" className="hover:text-foreground">
                   {isEn ? "Terms of Use" : "Conditions d'utilisation (CGU)"}
@@ -90,7 +97,6 @@ export function Footer() {
                 </Link>
               </li>
             </ul>
-
           </div>
 
           {/* Contact */}
@@ -105,9 +111,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>
-            © 2026 BADOC. {t.footer.rights}
-          </p>
+          <p>© 2026 BADOC. {t.footer.rights}</p>
           <p>
             {isEn
               ? "Powered by Next.js & Supabase"

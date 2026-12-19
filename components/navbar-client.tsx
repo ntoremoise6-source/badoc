@@ -69,14 +69,22 @@ export function NavbarClient({ userName, userRole }: NavbarClientProps) {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Logo */}
+        {/* Logo clair / sombre automatique */}
         <Link href="/" className="flex shrink-0 items-center">
           <Image
-            src="/BADOC-LOGO-1.png"
+            src="/badoc-logo-dark.png"
             alt="BADOC - La synergie des compétences"
             width={180}
-            height={60}
-            className="h-10 w-auto object-contain"
+            height={58}
+            className="block h-10 w-auto object-contain dark:hidden"
+            priority
+          />
+          <Image
+            src="/badoc-logo-light.png"
+            alt="BADOC - La synergie des compétences"
+            width={180}
+            height={58}
+            className="hidden h-10 w-auto object-contain dark:block"
             priority
           />
         </Link>
@@ -142,7 +150,6 @@ export function NavbarClient({ userName, userRole }: NavbarClientProps) {
             <Link
               href="/connexion"
               className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg bg-[#0066CC] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0052A3]"
-
             >
               {loginLabel}
             </Link>
@@ -217,10 +224,7 @@ export function NavbarClient({ userName, userRole }: NavbarClientProps) {
               <Link
                 href="/connexion"
                 onClick={() => setMenuOpen(false)}
-                className={buttonVariants({
-                  className:
-                    "w-full justify-center bg-[#0066CC] text-white hover:bg-[#0052A3]",
-                })}
+                className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#0066CC] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0052A3]"
               >
                 {loginLabel}
               </Link>
