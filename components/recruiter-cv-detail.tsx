@@ -11,6 +11,7 @@ import {
   Plane,
   ShieldCheck,
   Sparkles,
+  User,
 } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import {
@@ -58,7 +59,14 @@ function HeroFlowLines() {
       <circle cx="1100" cy="120" r="3" fill="#EAB308" fillOpacity="0.72" />
       <circle cx="360" cy="164" r="2.5" fill="#38BDF8" fillOpacity="0.68" />
       <defs>
-        <linearGradient id="cvHeroLine" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="cvHeroLine"
+          x1="0"
+          y1="0"
+          x2="1440"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#0066CC" stopOpacity="0.1" />
           <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#C8102E" stopOpacity="0.55" />
@@ -100,6 +108,11 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
   const { lang } = useLanguage();
   const isEn = lang === "en";
 
+  const fullName =
+    cv.visibility === "public"
+      ? [cv.first_name, cv.last_name].filter(Boolean).join(" ").trim()
+      : "";
+
   const experiences = ((cv.experiences ?? []) as ExperienceItem[]).filter(
     (item) => item.title || item.organization
   );
@@ -128,15 +141,13 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold tracking-wide font-semibold text-white backdrop-blur-md">
+              <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold tracking-wide text-white backdrop-blur-md">
                 {cv.public_ref} ·{" "}
                 {cv.visibility === "anonymized"
                   ? isEn
                     ? "Anonymized profile"
                     : "Profil anonymisé"
-                  : isEn
-                    ? "Public"
-                    : "Public"}
+                  : "Public"}
               </Badge>
               {cv.is_verified && (
                 <Badge className="gap-1.5 rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-slate-950">
@@ -146,9 +157,17 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
               )}
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              {cv.title}
-            </h1>
+            <div className="space-y-1.5">
+              {fullName && (
+                <p className="flex items-center gap-2 text-lg font-semibold text-[#EAB308]">
+                  <User className="h-4 w-4 shrink-0" />
+                  {fullName}
+                </p>
+              )}
+              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                {cv.title}
+              </h1>
+            </div>
 
             <div className="flex flex-wrap gap-3 text-sm">
               {cv.location && (
@@ -204,7 +223,9 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
                 </p>
               </div>
 
-              <div className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}>
+              <div
+                className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}
+              >
                 <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#0066CC]/12 blur-2xl" />
                 <div className="relative space-y-4">
                   <div className="flex items-center gap-3">
@@ -243,7 +264,9 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
                 </div>
               </div>
 
-              <div className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}>
+              <div
+                className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}
+              >
                 <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#C8102E]/12 blur-2xl" />
                 <div className="relative space-y-4">
                   <div className="flex items-center gap-3">
@@ -283,7 +306,9 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2">
-                <div className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}>
+                <div
+                  className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}
+                >
                   <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#EAB308]/14 blur-2xl" />
                   <div className="relative space-y-4">
                     <div className="flex items-center gap-3">
@@ -314,7 +339,9 @@ export function RecruiterCvDetail({ cv }: { cv: any }) {
                   </div>
                 </div>
 
-                <div className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}>
+                <div
+                  className={`relative overflow-hidden rounded-2xl p-6 ${GLASS_LIGHT}`}
+                >
                   <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#0066CC]/12 blur-2xl" />
                   <div className="relative space-y-4">
                     <div className="flex items-center gap-3">

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
-import { Mail, MapPin, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, ShieldCheck, User } from "lucide-react";
 import {
   sendTalentMessageAction,
   type ContactState,
@@ -19,9 +19,12 @@ export type SearchableCv = {
   user_id: string;
   public_ref: string;
   visibility: "anonymized" | "public";
+  first_name?: string | null;
+  last_name?: string | null;
   title: string;
   location: string;
   availability: string;
+  relocation_ready?: boolean;
   skills: string[];
   languages: string[];
   is_verified: boolean;
@@ -41,6 +44,11 @@ export function RecruiterTalentCard({ cv }: { cv: SearchableCv }) {
     initialState
   );
 
+  const fullName =
+    cv.visibility === "public"
+      ? [cv.first_name, cv.last_name].filter(Boolean).join(" ").trim()
+      : "";
+
   return (
     <article
       className={`group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${GLASS_LIGHT}`}
@@ -59,9 +67,7 @@ export function RecruiterTalentCard({ cv }: { cv: SearchableCv }) {
                 ? isEn
                   ? "Anonymized"
                   : "Anonyme"
-                : isEn
-                  ? "Public"
-                  : "Public"}
+                : "Public"}
             </Badge>
             {cv.is_verified && (
               <Badge className="gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
@@ -71,7 +77,16 @@ export function RecruiterTalentCard({ cv }: { cv: SearchableCv }) {
             )}
           </div>
 
-          <h3 className="text-lg font-bold text-foreground">{cv.title}</h3>
+          <div className="space-y-1">
+            {fullName && (
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-[#0066CC] dark:text-sky-400">
+                <User className="h-3.5 w-3.5 shrink-0" />
+                {fullName}
+              </p>
+            )}
+            <h3 className="text-lg font-bold text-foreground">{cv.title}</h3>
+          </div>
+
           <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 text-[#C8102E]" />
             {cv.location} · {cv.availability}

@@ -33,6 +33,8 @@ export type TalentCv = {
   id: string;
   public_ref: string;
   visibility: "private" | "anonymized" | "public";
+  first_name?: string | null;
+  last_name?: string | null;
   title: string;
   location: string;
   availability: string;
@@ -48,10 +50,7 @@ export type TalentCv = {
 const initialState: CvFormState = {};
 
 export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
-  const [state, formAction, isPending] = useActionState(
-    saveCvAction,
-    initialState
-  );
+  const [state, formAction] = useActionState(saveCvAction, initialState);
 
   const [experiences, setExperiences] = React.useState<ExperienceItem[]>(
     initialCv?.experiences?.length
@@ -66,7 +65,11 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
   );
 
   return (
-    <form id="cv-builder-form" action={formAction} className="w-full max-w-3xl space-y-6">
+    <form
+      id="cv-builder-form"
+      action={formAction}
+      className="w-full max-w-3xl space-y-6"
+    >
       <input
         type="hidden"
         name="public_ref"
@@ -91,7 +94,7 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
       <Card className="border-border/80">
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-lg">1. Profil & Visibilité</CardTitle>
+            <CardTitle className="text-lg">1. Profil &amp; Visibilité</CardTitle>
             <CardDescription>
               Votre CV reste privé tant que vous ne choisissez pas de le
               publier.
@@ -121,6 +124,33 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
               </option>
             </select>
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="first_name">Prénom</Label>
+              <Input
+                id="first_name"
+                name="first_name"
+                defaultValue={initialCv?.first_name ?? ""}
+                placeholder="ex: Jean"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="last_name">Nom</Label>
+              <Input
+                id="last_name"
+                name="last_name"
+                defaultValue={initialCv?.last_name ?? ""}
+                placeholder="ex: Ndayishimiye"
+                required
+              />
+            </div>
+          </div>
+          <p className="-mt-2 text-xs text-muted-foreground">
+            Votre prénom et votre nom sont automatiquement masqués aux
+            recruteurs si vous choisissez le mode <strong>Anonymisé</strong>.
+          </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -185,19 +215,19 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
       {/* Bloc 2 : Compétences & Langues */}
       <Card className="border-border/80">
         <CardHeader>
-          <CardTitle className="text-lg">2. Compétences & Langues</CardTitle>
+          <CardTitle className="text-lg">2. Compétences &amp; Langues</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="skills">Compétences (séparées par virgules)</Label>
             <a
-  href="https://esco.ec.europa.eu/fr/classification/occupation_main#overlayspin"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="inline-flex items-center gap-1 text-xs text-[#0066CC] hover:underline"
->
-  Consulter la classification officielle des métiers &amp; compétences ESCO ↗
-</a>
+              href="https://esco.ec.europa.eu/fr/classification/occupation_main#overlayspin"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-[#0066CC] hover:underline"
+            >
+              Consulter la classification officielle des métiers &amp; compétences ESCO ↗
+            </a>
 
             <Input
               id="skills"
@@ -288,7 +318,7 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
       {/* Bloc 4 : Formations */}
       <Card className="border-border/80">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg">4. Formations & Diplômes</CardTitle>
+          <CardTitle className="text-lg">4. Formations &amp; Diplômes</CardTitle>
           <Button
             type="button"
             variant="outline"
@@ -358,7 +388,6 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
           Votre CV a bien été enregistré dans Supabase !
         </p>
       )}
-
     </form>
   );
 }

@@ -21,6 +21,8 @@ export async function saveCvAction(
     return { error: "Vous devez être connecté pour enregistrer votre CV." };
   }
 
+  const firstName = String(formData.get("first_name") ?? "").trim();
+  const lastName = String(formData.get("last_name") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const location = String(formData.get("location") ?? "").trim();
   const availability = String(formData.get("availability") ?? "").trim();
@@ -28,8 +30,11 @@ export async function saveCvAction(
   const relocationReady = formData.get("relocation_ready") === "on";
   const bio = String(formData.get("bio") ?? "").trim();
 
-  if (!title || !location) {
-    return { error: "Le métier visé et la localisation sont obligatoires." };
+  if (!firstName || !lastName || !title || !location) {
+    return {
+      error:
+        "Le prénom, le nom, le métier visé et la localisation sont obligatoires.",
+    };
   }
 
   const skills = String(formData.get("skills") ?? "")
@@ -55,6 +60,8 @@ export async function saveCvAction(
       user_id: user.id,
       public_ref: publicRef,
       visibility,
+      first_name: firstName,
+      last_name: lastName,
       title,
       location,
       availability: availability || "Disponible immédiatement",
@@ -74,6 +81,8 @@ export async function saveCvAction(
   }
 
   revalidatePath("/mon-cv");
+  revalidatePath("/recruteurs");
+  revalidatePath("/admin");
   return { success: true };
 }
 

@@ -5,6 +5,7 @@ import {
   Award,
   CheckCircle2,
   Globe2,
+  RotateCcw,
   Search,
   ShieldCheck,
   Sparkles,
@@ -17,38 +18,61 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
+export type RecruiterFilters = {
+  q: string;
+  location: string;
+  availability: string;
+  language: string;
+  visibility: "all" | "public" | "anonymized";
+  verified: boolean;
+  relocation: boolean;
+};
+
 const GLASS_LIGHT =
   "border border-slate-200/80 bg-white/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-15px_rgba(11,37,69,0.12)] dark:border-white/10 dark:bg-slate-900/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_-16px_rgba(0,0,0,0.5)]";
 
 const GLASS_DARK =
   "border border-white/12 bg-white/7 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_16px_40px_-18px_rgba(0,0,0,0.45)]";
 
+const HERO_INPUT =
+  "h-10 rounded-xl border-white/20 bg-white/10 text-sm text-white placeholder:text-blue-100/60 backdrop-blur-md focus-visible:border-white/40 focus-visible:ring-white/20";
+
+const HERO_SELECT =
+  "flex h-10 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white backdrop-blur-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 [&>option]:bg-[#0B2545] [&>option]:text-white";
+
 function HeroFlowLines() {
   return (
     <svg
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox="0 0 1440 400"
+      viewBox="0 0 1440 460"
       fill="none"
       preserveAspectRatio="xMidYMid slice"
     >
       <path
-        d="M-60 300 C 280 90, 680 390, 1060 170 C 1250 65, 1380 120, 1500 60"
+        d="M-60 340 C 280 110, 680 430, 1060 190 C 1250 75, 1380 140, 1500 70"
         stroke="url(#recHeroLine)"
         strokeWidth="1.25"
         strokeOpacity="0.4"
       />
       <path
-        d="M-40 120 C 340 330, 760 40, 1180 250 C 1320 320, 1410 270, 1500 210"
+        d="M-40 130 C 340 360, 760 50, 1180 280 C 1320 350, 1410 300, 1500 240"
         stroke="#EAB308"
         strokeWidth="1"
         strokeOpacity="0.3"
       />
-      <circle cx="1060" cy="170" r="3.5" fill="#EAB308" fillOpacity="0.72" />
-      <circle cx="1180" cy="250" r="3" fill="#38BDF8" fillOpacity="0.7" />
-      <circle cx="340" cy="222" r="2.5" fill="#C8102E" fillOpacity="0.65" />
+      <circle cx="1060" cy="190" r="3.5" fill="#EAB308" fillOpacity="0.72" />
+      <circle cx="1180" cy="280" r="3" fill="#38BDF8" fillOpacity="0.7" />
+      <circle cx="340" cy="240" r="2.5" fill="#C8102E" fillOpacity="0.65" />
       <defs>
-        <linearGradient id="recHeroLine" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="recHeroLine"
+          x1="0"
+          y1="0"
+          x2="1440"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#0066CC" stopOpacity="0.1" />
           <stop offset="48%" stopColor="#38BDF8" stopOpacity="0.8" />
           <stop offset="100%" stopColor="#C8102E" stopOpacity="0.5" />
@@ -115,13 +139,23 @@ function DarkFlowLines() {
 
 export function RecruitersContent({
   talentList,
-  keyword,
+  filters,
 }: {
   talentList: SearchableCv[];
-  keyword: string;
+  filters: RecruiterFilters;
 }) {
   const { lang } = useLanguage();
   const isEn = lang === "en";
+
+  const activeFilterCount = [
+    Boolean(filters.q),
+    Boolean(filters.location),
+    Boolean(filters.availability),
+    Boolean(filters.language),
+    filters.visibility !== "all",
+    filters.verified,
+    filters.relocation,
+  ].filter(Boolean).length;
 
   const reasons = isEn
     ? [
@@ -195,13 +229,13 @@ export function RecruitersContent({
 
   return (
     <main className="overflow-x-clip bg-background">
-      {/* En-tête atmosphérique #0B2545 & recherche */}
+      {/* En-tête atmosphérique #0B2545 & recherche avancée */}
       <section className="relative overflow-hidden bg-[#0B2545] text-white">
         <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#0066CC]/30 blur-3xl" />
         <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#C8102E]/25 blur-3xl" />
         <HeroFlowLines />
 
-        <div className="relative mx-auto max-w-5xl space-y-5 px-4 py-16 sm:px-6 sm:py-20">
+        <div className="relative mx-auto max-w-5xl space-y-5 px-4 py-14 sm:px-6 sm:py-16">
           <Badge className="rounded-full bg-[#EAB308] px-3.5 py-1 text-xs font-bold tracking-wide text-slate-950 uppercase shadow-md shadow-[#EAB308]/25">
             {isEn ? "Recruiter Space" : "Espace Recruteurs"}
           </Badge>
@@ -212,28 +246,175 @@ export function RecruitersContent({
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-blue-100/85">
             {isEn
-              ? "Browse profiles published by diaspora professionals and directly contact the right talent for your projects."
-              : "Explorez les profils publiés par les professionnels de la diaspora et contactez directement les talents adaptés à vos besoins."}
+              ? "Filter profiles by role, skills, location, language, availability, or verification status."
+              : "Filtrez les profils par métier, compétence, localisation, langue, disponibilité ou statut de vérification."}
           </p>
 
-          <form method="GET" className="flex max-w-xl flex-col gap-2.5 pt-2 sm:flex-row">
-            <Input
-              name="q"
-              defaultValue={keyword}
-              placeholder={
-                isEn
-                  ? "Role or city (e.g. civil engineer, Brussels, Bukavu...)"
-                  : "Métier ou ville (ex: génie civil, Bruxelles, Bukavu...)"
-              }
-              className="h-11 rounded-xl border-white/20 bg-white/10 text-white placeholder:text-blue-100/65 backdrop-blur-md focus-visible:border-white/40 focus-visible:ring-white/20"
-            />
-            <button
-              type="submit"
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#0066CC] px-6 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/35 transition-colors hover:bg-[#0052A3]"
-            >
-              <Search className="mr-2 h-4 w-4" />
-              {isEn ? "Search" : "Rechercher"}
-            </button>
+          <form
+            method="GET"
+            className={`mt-2 space-y-3 rounded-2xl p-4 sm:p-5 ${GLASS_DARK}`}
+          >
+            {/* Ligne 1 : Mot-clé, Localisation, Bouton */}
+            <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
+              <div className="space-y-1">
+                <label
+                  htmlFor="search-q"
+                  className="text-xs font-medium text-blue-100/80"
+                >
+                  {isEn
+                    ? "Role, skill, name or ref."
+                    : "Métier, compétence, nom ou réf."}
+                </label>
+                <Input
+                  id="search-q"
+                  name="q"
+                  defaultValue={filters.q}
+                  placeholder={
+                    isEn
+                      ? "e.g. civil engineer, journalism, BTD-..."
+                      : "ex : génie civil, journalisme, BTD-..."
+                  }
+                  className={HERO_INPUT}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="search-location"
+                  className="text-xs font-medium text-blue-100/80"
+                >
+                  {isEn ? "City or country" : "Ville ou pays"}
+                </label>
+                <Input
+                  id="search-location"
+                  name="location"
+                  defaultValue={filters.location}
+                  placeholder={
+                    isEn
+                      ? "e.g. Brussels, Paris, Kinshasa"
+                      : "ex : Bruxelles, Paris, Kinshasa"
+                  }
+                  className={HERO_INPUT}
+                />
+              </div>
+
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-xl bg-[#0066CC] px-6 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/35 transition-colors hover:bg-[#0052A3] md:w-auto"
+                >
+                  <Search className="mr-2 h-4 w-4" />
+                  {isEn ? "Search" : "Rechercher"}
+                </button>
+              </div>
+            </div>
+
+            {/* Ligne 2 : Disponibilité, Langue, Visibilité */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <label
+                  htmlFor="search-availability"
+                  className="text-xs font-medium text-blue-100/80"
+                >
+                  {isEn ? "Availability" : "Disponibilité"}
+                </label>
+                <Input
+                  id="search-availability"
+                  name="availability"
+                  defaultValue={filters.availability}
+                  placeholder={
+                    isEn
+                      ? "e.g. immediate, 3 weeks, 6 months"
+                      : "ex : immédiate, 3 semaines, 6 mois"
+                  }
+                  className={HERO_INPUT}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="search-language"
+                  className="text-xs font-medium text-blue-100/80"
+                >
+                  {isEn ? "Language" : "Langue parlée"}
+                </label>
+                <Input
+                  id="search-language"
+                  name="language"
+                  defaultValue={filters.language}
+                  placeholder={
+                    isEn ? "e.g. French, English" : "ex : Français, Anglais"
+                  }
+                  className={HERO_INPUT}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="search-visibility"
+                  className="text-xs font-medium text-blue-100/80"
+                >
+                  {isEn ? "Profile type" : "Type de profil"}
+                </label>
+                <select
+                  id="search-visibility"
+                  name="visibility"
+                  defaultValue={filters.visibility}
+                  className={HERO_SELECT}
+                >
+                  <option value="all">
+                    {isEn ? "All profiles" : "Tous les profils"}
+                  </option>
+                  <option value="public">
+                    {isEn ? "Public (name visible)" : "Public (nom visible)"}
+                  </option>
+                  <option value="anonymized">
+                    {isEn ? "Anonymized (ref. only)" : "Anonymisé (réf. seule)"}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            {/* Ligne 3 : Filtres rapides */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-blue-100/90">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name="verified"
+                    value="1"
+                    defaultChecked={filters.verified}
+                    className="h-4 w-4 rounded border-white/30 bg-white/10 accent-[#EAB308]"
+                  />
+                  {isEn
+                    ? "Verified profiles only"
+                    : "Profils vérifiés uniquement"}
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name="relocation"
+                    value="1"
+                    defaultChecked={filters.relocation}
+                    className="h-4 w-4 rounded border-white/30 bg-white/10 accent-[#EAB308]"
+                  />
+                  {isEn
+                    ? "Open to relocating on-site"
+                    : "Prêt(e) à s'installer sur place"}
+                </label>
+              </div>
+
+              {activeFilterCount > 0 && (
+                <Link
+                  href="/recruteurs"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#EAB308] transition-colors hover:bg-white/10"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {isEn ? "Reset filters" : "Réinitialiser"}
+                </Link>
+              )}
+            </div>
           </form>
         </div>
       </section>
@@ -257,18 +438,18 @@ export function RecruitersContent({
                 {talentList.length}
               </span>{" "}
               {isEn ? "available profile(s)" : "profil(s) disponible(s)"}
-              {keyword
+              {activeFilterCount > 0
                 ? isEn
-                  ? ` for “${keyword}”`
-                  : ` pour « ${keyword} »`
+                  ? ` (${activeFilterCount} active filter(s))`
+                  : ` (${activeFilterCount} filtre(s) actif(s))`
                 : ""}
             </p>
-            {keyword && (
+            {activeFilterCount > 0 && (
               <Link
                 href="/recruteurs"
                 className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-[#0066CC] transition-colors hover:bg-[#0066CC]/10 dark:text-sky-400"
               >
-                {isEn ? "Reset search" : "Réinitialiser la recherche"}
+                {isEn ? "Show all profiles" : "Voir tous les profils"}
               </Link>
             )}
           </div>
@@ -280,10 +461,12 @@ export function RecruitersContent({
               ))}
             </div>
           ) : (
-            <div className={`rounded-2xl p-12 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}>
+            <div
+              className={`rounded-2xl p-12 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}
+            >
               {isEn
-                ? "No published profile matches your search yet."
-                : "Aucun profil publié ne correspond à votre recherche pour le moment."}
+                ? "No published profile matches your filters yet."
+                : "Aucun profil publié ne correspond à vos critères pour le moment."}
             </div>
           )}
         </div>
@@ -343,7 +526,9 @@ export function RecruitersContent({
             })}
           </div>
 
-          <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 ${GLASS_DARK}`}>
+          <div
+            className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 ${GLASS_DARK}`}
+          >
             <div className="flex items-center gap-3 text-sm text-white">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#EAB308]" />
               <span>
