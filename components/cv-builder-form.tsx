@@ -17,6 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+const MAX_BIO_LENGTH = 600;
+
 export type ExperienceItem = {
   title: string;
   organization: string;
@@ -51,6 +53,7 @@ const initialState: CvFormState = {};
 
 export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
   const [state, formAction] = useActionState(saveCvAction, initialState);
+  const [bio, setBio] = React.useState(initialCv?.bio ?? "");
 
   const [experiences, setExperiences] = React.useState<ExperienceItem[]>(
     initialCv?.experiences?.length
@@ -200,14 +203,33 @@ export function CvBuilderForm({ initialCv }: { initialCv: TalentCv | null }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="bio">Présentation</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="bio">Présentation</Label>
+              <span
+                className={`text-xs font-medium ${
+                  bio.length >= MAX_BIO_LENGTH
+                    ? "text-[#C8102E]"
+                    : bio.length >= MAX_BIO_LENGTH - 60
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-muted-foreground"
+                }`}
+              >
+                {bio.length} / {MAX_BIO_LENGTH} caractères
+              </span>
+            </div>
             <Textarea
               id="bio"
               name="bio"
-              rows={3}
-              defaultValue={initialCv?.bio ?? ""}
+              rows={4}
+              maxLength={MAX_BIO_LENGTH}
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
               placeholder="Décrivez votre expérience et votre objectif..."
             />
+            <p className="text-xs text-muted-foreground">
+              200 à 600 caractères recommandés pour une lecture rapide par les
+              recruteurs.
+            </p>
           </div>
         </CardContent>
       </Card>

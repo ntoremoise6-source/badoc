@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 
+const MAX_BIO_LENGTH = 600;
+
 export type CvFormState = {
   error?: string;
   success?: boolean;
@@ -34,6 +36,12 @@ export async function saveCvAction(
     return {
       error:
         "Le prénom, le nom, le métier visé et la localisation sont obligatoires.",
+    };
+  }
+
+  if (bio.length > MAX_BIO_LENGTH) {
+    return {
+      error: `La présentation ne doit pas dépasser ${MAX_BIO_LENGTH} caractères (actuellement ${bio.length}).`,
     };
   }
 

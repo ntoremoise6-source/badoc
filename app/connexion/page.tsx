@@ -3,8 +3,18 @@
 import * as React from "react";
 import { useActionState } from "react";
 import Link from "next/link";
-import { Building2, ShieldCheck, User } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import {
+  AlertCircle,
+  Building2,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  User,
+} from "lucide-react";
+import {
+  requestPasswordResetAction,
   signInAction,
   signUpAction,
   type AuthState,
@@ -44,7 +54,14 @@ function HeroFlowLines() {
       <circle cx="1100" cy="100" r="3" fill="#EAB308" fillOpacity="0.72" />
       <circle cx="360" cy="148" r="2.5" fill="#38BDF8" fillOpacity="0.68" />
       <defs>
-        <linearGradient id="authHeroLine" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="authHeroLine"
+          x1="0"
+          y1="0"
+          x2="1440"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#0066CC" stopOpacity="0.1" />
           <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#C8102E" stopOpacity="0.55" />
@@ -81,17 +98,61 @@ function LightFlowLines() {
   );
 }
 
+function ConfirmationBanner({ isEn }: { isEn: boolean }) {
+  const searchParams = useSearchParams();
+  const confirmed = searchParams.get("confirmed") === "1";
+  const linkError = searchParams.get("error") === "lien_invalide";
+
+  if (confirmed) {
+    return (
+      <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-3.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>
+          {isEn
+            ? "Your email address has been confirmed! You can now sign in below."
+            : "Votre adresse e-mail a bien été confirmée ! Vous pouvez maintenant vous connecter ci-dessous."}
+        </span>
+      </div>
+    );
+  }
+
+  if (linkError) {
+    return (
+      <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-500/40 bg-[#EAB308]/15 p-3.5 text-xs font-medium text-amber-900 dark:text-amber-300">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>
+          {isEn
+            ? "This confirmation link has expired or is invalid. If your account is already confirmed, sign in directly below."
+            : "Ce lien de confirmation a expiré ou n'est plus valide. Si votre compte est déjà confirmé, connectez-vous directement ci-dessous."}
+        </span>
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export default function ConnexionPage() {
   const { lang } = useLanguage();
   const isEn = lang === "en";
 
   const [role, setRole] = React.useState<"talent" | "recruiter">("talent");
+  const [showForgot, setShowForgot] = React.useState(false);
+
+  const [showLoginPwd, setShowLoginPwd] = React.useState(false);
+  const [showSignupPwd, setShowSignupPwd] = React.useState(false);
+  const [showSignupConfirm, setShowSignupConfirm] = React.useState(false);
+
   const [signInState, signInFormAction, signInPending] = useActionState(
     signInAction,
     initialState
   );
   const [signUpState, signUpFormAction, signUpPending] = useActionState(
     signUpAction,
+    initialState
+  );
+  const [resetState, resetFormAction, resetPending] = useActionState(
+    requestPasswordResetAction,
     initialState
   );
 
@@ -133,6 +194,10 @@ export default function ConnexionPage() {
 
         <div className="relative mx-auto max-w-md px-4 sm:px-6">
           <div className={`rounded-3xl p-6 sm:p-7 ${GLASS_LIGHT}`}>
+            <React.Suspense fallback={null}>
+              <ConfirmationBanner isEn={isEn} />
+            </React.Suspense>
+
             <Tabs defaultValue="login" className="space-y-5">
               <TabsList className="grid w-full grid-cols-2 rounded-xl bg-slate-200/70 p-1 dark:bg-white/8">
                 <TabsTrigger value="login" className="rounded-lg font-semibold">
@@ -144,54 +209,152 @@ export default function ConnexionPage() {
               </TabsList>
 
               {/* Onglet Connexion */}
-              <TabsContent value="login">
-                <form action={signInFormAction} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="login-email">E-mail</Label>
-                    <Input
-                      id="login-email"
-                      name="email"
-                      type="email"
-                      required
-                      placeholder="nom@exemple.com"
-                      className="h-10 rounded-xl bg-white/80 dark:bg-slate-950/60"
-                    />
-                  </div>
+              <TabsContent value="login" className="space-y-4">
+                {!showForgot ? (
+                  <form action={signInFormAction} className="space-y-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="login-email">E-mail</Label>
+                      <Input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="nom@exemple.com"
+                        className="h-10 rounded-xl bg-white/80 dark:bg-slate-950/60"
+                      />
+                    </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="login-password">
-                      {isEn ? "Password" : "Mot de passe"}
-                    </Label>
-                    <Input
-                      id="login-password"
-                      name="password"
-                      type="password"
-                      required
-                      placeholder="••••••••"
-                      className="h-10 rounded-xl bg-white/80 dark:bg-slate-950/60"
-                    />
-                  </div>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="login-password">
+                          {isEn ? "Password" : "Mot de passe"}
+                        </Label>
+                        <button
+                          type="button"
+                          onClick={() => setShowForgot(true)}
+                          className="text-xs font-medium text-[#0066CC] hover:underline dark:text-sky-400"
+                        >
+                          {isEn
+                            ? "Forgot password?"
+                            : "Mot de passe oublié ?"}
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <Input
+                          id="login-password"
+                          name="password"
+                          type={showLoginPwd ? "text" : "password"}
+                          required
+                          placeholder="••••••••"
+                          className="h-10 rounded-xl bg-white/80 pr-10 dark:bg-slate-950/60"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowLoginPwd((v) => !v)}
+                          aria-label={
+                            showLoginPwd
+                              ? isEn
+                                ? "Hide password"
+                                : "Masquer le mot de passe"
+                              : isEn
+                                ? "Show password"
+                                : "Afficher le mot de passe"
+                          }
+                          className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                        >
+                          {showLoginPwd ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
 
-                  {signInState.error && (
-                    <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-700 dark:text-red-300">
-                      {signInState.error}
-                    </p>
-                  )}
+                    {signInState.error && (
+                      <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-700 dark:text-red-300">
+                        {signInState.error}
+                      </p>
+                    )}
 
-                  <button
-                    type="submit"
-                    disabled={signInPending}
-                    className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#0066CC] px-5 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/30 transition-colors hover:bg-[#0052A3] disabled:opacity-60"
-                  >
-                    {signInPending
-                      ? isEn
-                        ? "Signing in..."
-                        : "Connexion..."
-                      : isEn
-                        ? "Sign in"
-                        : "Se connecter"}
-                  </button>
-                </form>
+                    <button
+                      type="submit"
+                      disabled={signInPending}
+                      className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#0066CC] px-5 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/30 transition-colors hover:bg-[#0052A3] disabled:opacity-60"
+                    >
+                      {signInPending
+                        ? isEn
+                          ? "Signing in..."
+                          : "Connexion..."
+                        : isEn
+                          ? "Sign in"
+                          : "Se connecter"}
+                    </button>
+                  </form>
+                ) : (
+                  <form action={resetFormAction} className="space-y-4">
+                    <div className="space-y-1">
+                      <p className="text-sm font-bold text-foreground">
+                        {isEn
+                          ? "Reset your password"
+                          : "Réinitialiser mon mot de passe"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {isEn
+                          ? "Enter your email address to receive a password reset link."
+                          : "Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation."}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="reset-email">E-mail</Label>
+                      <Input
+                        id="reset-email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="nom@exemple.com"
+                        className="h-10 rounded-xl bg-white/80 dark:bg-slate-950/60"
+                      />
+                    </div>
+
+                    {resetState.error && (
+                      <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-700 dark:text-red-300">
+                        {resetState.error}
+                      </p>
+                    )}
+
+                    {resetState.message && (
+                      <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                        {resetState.message}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={resetPending}
+                      className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#0066CC] px-5 text-sm font-semibold text-white shadow-lg shadow-[#0066CC]/30 transition-colors hover:bg-[#0052A3] disabled:opacity-60"
+                    >
+                      {resetPending
+                        ? isEn
+                          ? "Sending..."
+                          : "Envoi..."
+                        : isEn
+                          ? "Send reset link"
+                          : "Envoyer le lien"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowForgot(false)}
+                      className="w-full text-center text-xs font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      {isEn
+                        ? "← Back to sign in"
+                        : "← Retour à la connexion"}
+                    </button>
+                  </form>
+                )}
               </TabsContent>
 
               {/* Onglet Inscription */}
@@ -318,15 +481,76 @@ export default function ConnexionPage() {
                         ? "Password (min. 6 chars)"
                         : "Mot de passe (6 car. min.)"}
                     </Label>
-                    <Input
-                      id="signup-password"
-                      name="password"
-                      type="password"
-                      minLength={6}
-                      required
-                      placeholder="••••••••"
-                      className="h-10 rounded-xl bg-white/80 dark:bg-slate-950/60"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="signup-password"
+                        name="password"
+                        type={showSignupPwd ? "text" : "password"}
+                        minLength={6}
+                        required
+                        placeholder="••••••••"
+                        className="h-10 rounded-xl bg-white/80 pr-10 dark:bg-slate-950/60"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSignupPwd((v) => !v)}
+                        aria-label={
+                          showSignupPwd
+                            ? isEn
+                              ? "Hide password"
+                              : "Masquer le mot de passe"
+                            : isEn
+                              ? "Show password"
+                              : "Afficher le mot de passe"
+                        }
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                      >
+                        {showSignupPwd ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="signup-confirm-password">
+                      {isEn
+                        ? "Confirm password"
+                        : "Confirmer le mot de passe"}
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="signup-confirm-password"
+                        name="confirmPassword"
+                        type={showSignupConfirm ? "text" : "password"}
+                        minLength={6}
+                        required
+                        placeholder="••••••••"
+                        className="h-10 rounded-xl bg-white/80 pr-10 dark:bg-slate-950/60"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSignupConfirm((v) => !v)}
+                        aria-label={
+                          showSignupConfirm
+                            ? isEn
+                              ? "Hide confirmation"
+                              : "Masquer la confirmation"
+                            : isEn
+                              ? "Show confirmation"
+                              : "Afficher la confirmation"
+                        }
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                      >
+                        {showSignupConfirm ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Bloc de consentements obligatoires */}
