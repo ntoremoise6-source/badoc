@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { HeroParallaxImage } from "@/components/hero-parallax-image";
 import {
   ExternalLink,
   ArrowRight,
@@ -455,14 +456,10 @@ export function HomeContent({
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-3xl border border-white/20 bg-white/8 p-2 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3)]">
               <div className="overflow-hidden rounded-2xl bg-[#071930]">
-                <Image
-                  src="/hero-badoc.jpeg"
-                  alt="BADOC Diaspora"
-                  width={1200}
-                  height={900}
-                  priority
-                  className="h-[320px] w-full object-cover sm:h-[380px]"
-                />
+               <HeroParallaxImage
+  src="/hero-badoc.jpeg"
+  alt="Professionnels BADOC — ingénieur, cadre d'entreprise et médecin"
+/>
                 <div className="px-6 py-4 text-white">
                   <p className="text-[11px] font-bold tracking-wider text-[#EAB308] uppercase">
                     {t.hero.photoTag}
