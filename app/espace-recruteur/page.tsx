@@ -171,7 +171,9 @@ export default async function EspaceRecruteurPage() {
           </div>
 
           {offerList.length === 0 ? (
-            <div className={`rounded-2xl p-8 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}>
+            <div
+              className={`rounded-2xl p-8 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}
+            >
               Aucune annonce publiée pour le moment.
             </div>
           ) : (
@@ -199,6 +201,23 @@ export default async function EspaceRecruteurPage() {
                     <p className="text-xs text-muted-foreground">
                       {offer.company_name} · {offer.location}
                     </p>
+                    {(offer.required_degree ||
+                      offer.experience_level ||
+                      (Array.isArray(offer.languages) &&
+                        offer.languages.length > 0)) && (
+                      <p className="text-xs text-muted-foreground">
+                        {[
+                          offer.required_degree,
+                          offer.experience_level,
+                          Array.isArray(offer.languages) &&
+                          offer.languages.length > 0
+                            ? offer.languages.join(", ")
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <form action={toggleOfferStatusAction}>
@@ -233,7 +252,9 @@ export default async function EspaceRecruteurPage() {
           </div>
 
           {applicationList.length === 0 ? (
-            <div className={`rounded-2xl p-8 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}>
+            <div
+              className={`rounded-2xl p-8 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}
+            >
               Aucune candidature reçue pour le moment.
             </div>
           ) : (
@@ -261,7 +282,10 @@ export default async function EspaceRecruteurPage() {
                           {cv?.location ?? ""}
                         </p>
                       </div>
-                      <Badge variant="outline" className="rounded-full font-semibold">
+                      <Badge
+                        variant="outline"
+                        className="rounded-full font-semibold"
+                      >
                         {app.status === "shortlisted"
                           ? "Retenu"
                           : app.status === "reviewed"

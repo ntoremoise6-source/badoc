@@ -33,7 +33,8 @@ export async function createJobOfferAction(
     profile.recruiter_status !== "approved"
   ) {
     return {
-      error: "Votre compte recruteur doit être validé avant de publier une offre.",
+      error:
+        "Votre compte recruteur doit être validé avant de publier une offre.",
     };
   }
 
@@ -45,6 +46,9 @@ export async function createJobOfferAction(
   const location = String(formData.get("location") ?? "").trim();
   const contractType = String(formData.get("contractType") ?? "CDI").trim();
   const workMode = String(formData.get("workMode") ?? "Sur site").trim();
+  const requiredDegree = String(formData.get("requiredDegree") ?? "").trim();
+  const experienceLevel = String(formData.get("experienceLevel") ?? "").trim();
+  const languagesRaw = String(formData.get("languages") ?? "");
   const description = String(formData.get("description") ?? "").trim();
   const skillsRaw = String(formData.get("requiredSkills") ?? "");
 
@@ -57,6 +61,11 @@ export async function createJobOfferAction(
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const languages = languagesRaw
+    .split(",")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
   const { error } = await supabase.from("job_offers").insert({
     recruiter_id: user.id,
     title,
@@ -64,6 +73,9 @@ export async function createJobOfferAction(
     location,
     contract_type: contractType,
     work_mode: workMode,
+    required_degree: requiredDegree || null,
+    experience_level: experienceLevel || null,
+    languages,
     description,
     required_skills: requiredSkills,
     status: "open",

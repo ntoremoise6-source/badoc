@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Briefcase, Building2, MapPin, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  Building2,
+  GraduationCap,
+  Languages,
+  MapPin,
+  Search,
+} from "lucide-react";
 import { ApplyOfferButton } from "@/components/apply-offer-button";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +23,9 @@ export type PublicOffer = {
   location: string;
   contract_type: string;
   work_mode: string;
+  required_degree?: string | null;
+  experience_level?: string | null;
+  languages?: string[] | null;
   description: string;
   required_skills: string[] | null;
 };
@@ -45,7 +57,14 @@ function HeroFlowLines() {
       <circle cx="1060" cy="165" r="3.5" fill="#EAB308" fillOpacity="0.72" />
       <circle cx="1180" cy="250" r="3" fill="#38BDF8" fillOpacity="0.7" />
       <defs>
-        <linearGradient id="offresHeroLine" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="offresHeroLine"
+          x1="0"
+          y1="0"
+          x2="1440"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#0066CC" stopOpacity="0.1" />
           <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#EAB308" stopOpacity="0.55" />
@@ -177,7 +196,9 @@ export function OffresContent({
           </div>
 
           {offers.length === 0 ? (
-            <div className={`rounded-2xl p-12 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}>
+            <div
+              className={`rounded-2xl p-12 text-center text-sm text-muted-foreground ${GLASS_LIGHT}`}
+            >
               {isEn
                 ? "No published job offer matches your search yet."
                 : "Aucune offre publiée ne correspond à votre recherche pour le moment."}
@@ -186,7 +207,13 @@ export function OffresContent({
             <div className="grid gap-5">
               {offers.map((offer, index) => {
                 const skills = offer.required_skills ?? [];
+                const languages = offer.languages ?? [];
+                const hasMeta =
+                  Boolean(offer.required_degree) ||
+                  Boolean(offer.experience_level) ||
+                  languages.length > 0;
                 const isBlue = index % 2 === 0;
+
                 return (
                   <article
                     key={offer.id}
@@ -223,6 +250,29 @@ export function OffresContent({
                           {offer.company_name}
                         </p>
                       </div>
+
+                      {hasMeta && (
+                        <div className="flex flex-wrap gap-2">
+                          {offer.required_degree && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/65 px-3 py-1 text-xs font-medium text-foreground dark:border-white/10 dark:bg-white/5">
+                              <GraduationCap className="h-3.5 w-3.5 text-[#C8102E]" />
+                              {offer.required_degree}
+                            </span>
+                          )}
+                          {offer.experience_level && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/65 px-3 py-1 text-xs font-medium text-foreground dark:border-white/10 dark:bg-white/5">
+                              <Award className="h-3.5 w-3.5 text-[#EAB308]" />
+                              {offer.experience_level}
+                            </span>
+                          )}
+                          {languages.length > 0 && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0066CC]/30 bg-[#0066CC]/8 px-3 py-1 text-xs font-medium text-[#0066CC] dark:text-sky-300">
+                              <Languages className="h-3.5 w-3.5" />
+                              {languages.join(" · ")}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                         {offer.description}
